@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14233a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>다솔낚시분당 일터</title>
+<style>
+:root{--bg:#f3f1ea;--card:#fff;--ink:#1c2430;--sub:#6a7482;--line:#e2ddd0;--navy:#14233a;--accent:#1f7a5a;--warn:#c2410c;--bad:#b91c1c;--gold:#d9a441}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:14px 16px;font-weight:700;background:var(--navy);color:#fff}
+button.sub{background:#e9e5d8;color:var(--ink)}
+button.go{background:var(--accent)}
+button.warn{background:var(--warn)}
+button.small{padding:9px 12px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.45}
+input,textarea{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+.hide{display:none!important}
+header.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header.bar b{flex:1;font-size:17px}
+header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14px}
+.pc{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.14)}
+.pc i{width:9px;height:9px;border-radius:50%;background:#9aa3ad}
+.pc.on i{background:#4ade80}.pc.off i{background:#f87171}
+.hero{position:relative;margin:0 -14px;height:210px;background:var(--navy) center/cover no-repeat;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,35,58,0) 35%,rgba(20,35,58,.88))}
+.hero div{position:relative;z-index:1;color:#fff;padding:16px}
+.hero h1{margin:0;font-size:24px}.hero p{margin:4px 0 0;font-size:14px;opacity:.9}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{background:var(--card);border-radius:18px;padding:0;overflow:hidden;color:var(--ink);text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.06);display:block;text-decoration:none;font-weight:700}
+.tile .pic{height:108px;background:#dfe6ee center/cover no-repeat}
+.tile span{display:block;padding:11px 12px 4px;font-size:16px}
+.tile small{display:block;padding:0 12px 12px;font-weight:400;color:var(--sub);font-size:13px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card h3{margin:0 0 8px;font-size:16px}
+.note{font-size:13px;color:var(--sub);line-height:1.5}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tabs button{flex:1;background:#e9e5d8;color:var(--ink)}
+.tabs button.on{background:var(--navy);color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.hit{padding:12px 4px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.hit b{flex:1;font-weight:600;font-size:15px;line-height:1.35}
+.hit code{font-size:13px;color:var(--sub)}
+.picked{background:#eaf5ef;border:1.5px solid var(--accent);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center}
+.picked b{flex:1}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.shot{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);
+ background:conic-gradient(#ddd 25%,#fff 0 50%,#ddd 0 75%,#fff 0) 0 0/20px 20px}
+.shot img{width:100%;height:100%;object-fit:contain;display:block}
+.shot .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:28px;height:28px;padding:0;font-size:15px}
+.shot .tag{position:absolute;left:4px;bottom:4px;background:var(--warn);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+.addshot{aspect-ratio:1;border:2px dashed #b9b29f;border-radius:12px;background:transparent;color:var(--sub);font-size:14px}
+#view{position:fixed;inset:0;z-index:30;background:rgba(10,14,20,.94);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+#view .stage{flex:1;min-height:0;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0) 0 0/24px 24px}
+#view .stage.white{background:#fff}#view .stage.black{background:#111}
+#view img{max-width:100%;max-height:100%}
+#view .row{margin-top:10px}#view .row button{flex:1}
+#view p{color:#fff;margin:0 0 8px;font-size:14px;text-align:center}
+#busy{position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.9);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+#busy b{display:block;font-size:20px;margin-bottom:10px}#busy p{margin:6px 0;font-size:15px;line-height:1.5}
+#busy .barw{height:10px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin:14px 0}
+#busy .barw i{display:block;height:100%;width:0;background:#4ade80;transition:width .3s}
+#busy.fail .barw i{background:#fb923c}
+#scan{position:fixed;inset:0;z-index:35;background:#000;color:#fff;display:none;flex-direction:column}
+#scanMsg{padding:calc(12px + env(safe-area-inset-top)) 14px 12px;font-size:15px;background:#333}
+#reader{position:relative;flex:1;overflow:hidden}
+#reader video{width:100%;height:100%;object-fit:cover}
+.sframe{position:absolute;left:6%;right:6%;top:32%;height:36%;border:3px solid #f43f5e;border-radius:12px}
+#scan button{margin:12px;background:#fff;color:#000}
+.job{border-left:6px solid #9aa3ad}
+.job.s-wait{border-color:var(--gold)}.job.s-run{border-color:#2563eb}.job.s-review{border-color:#9333ea}.job.s-ok{border-color:var(--accent)}.job.s-bad{border-color:var(--bad)}.job.s-off{opacity:.55}
+.job .top{display:flex;gap:8px;align-items:flex-start}
+.job .top b{flex:1;line-height:1.35}
+.badge{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:#eee;white-space:nowrap}
+.s-wait .badge{background:#fdf1d2;color:#8a5a00}.s-run .badge{background:#dbe7ff;color:#1e40af}.s-review .badge{background:#f0e1ff;color:#6b21a8}.s-ok .badge{background:#dcf3e7;color:#14613f}.s-bad .badge{background:#fde0e0;color:var(--bad)}
+.steps{display:flex;gap:3px;margin:10px 0 6px}
+.steps i{flex:1;height:6px;border-radius:4px;background:#e6e1d4}.steps i.d{background:var(--accent)}.steps i.c{background:#2563eb}
+.job .meta{font-size:13px;color:var(--sub);line-height:1.5}
+.job .msg{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px;background:#f6f3ea;line-height:1.45}
+.job .msg.bad{background:#fde8e8;color:#8f1515}
+.job .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sec{margin:18px 4px 0;font-size:14px;font-weight:700;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-size:14px;max-width:88%}
+.pending{background:#fff7e6;border:1.5px solid var(--gold)}
+</style>
+</head>
+<body>
+<header class="bar hide" id="bar">
+  <button id="back" class="hide">‹ 홈</button>
+  <b id="barTitle">다솔낚시분당 일터</b>
+  <span class="pc" id="pc"><i></i><span>작업 PC 확인 중</span></span>
+</header>
+
+<div class="wrap">
+  <!-- 로그인 -->
+  <section id="login" class="hide">
+    <div class="card" style="margin-top:20vh">
+      <h3>다솔낚시분당 일터</h3>
+      <p class="note">이름과 비밀번호를 적어 주세요. 비밀번호는 떡밥창고와 같습니다.</p>
+      <input id="who" placeholder="이름" autocomplete="name" style="margin-bottom:8px">
+      <input id="pin" placeholder="비밀번호" type="password" inputmode="numeric" autocomplete="current-password" style="margin-bottom:10px">
+      <button id="loginBtn" style="width:100%">들어가기</button>
+      <p class="note" id="loginMsg" style="color:var(--bad)"></p>
+    </div>
+  </section>
+
+  <!-- 홈 -->
+  <section id="home" class="hide">
+    <div class="hero" style="background-image:url(hero.jpg)"><div><h1>다솔낚시분당 일터</h1><p id="hello"></p></div></div>
+    <div class="tiles">
+      <button class="tile" id="goDetail"><div class="pic" style="background-image:url(tile-detail.jpg)"></div><span>대표이미지·상세페이지</span><small>찍고, 누끼 확인하고, 제작 요청</small></button>
+      <a class="tile" href="https://prcjw2-afk.github.io/tteokbap-map/"><div class="pic" style="background-image:url(tile-bait.jpg)"></div><span>이세계 떡밥창고</span><small>떡밥 위치 찾기·챙기기</small></a>
+    </div>
+    <div class="card pending hide" id="homePending"></div>
+    <div class="card">
+      <h3>ERP 자료</h3>
+      <p class="note" id="prodInfo">제품 목록 확인 중…</p>
+      <div class="row" style="margin-top:8px"><button class="sub small" id="syncBtn">ERP 자료 새로고침 요청</button><button class="sub small" id="reloadProd">목록 다시 받기</button></div>
+      <p class="note" id="syncInfo"></p>
+    </div>
+    <p class="note" style="text-align:center;margin-top:18px"><a href="#" id="logout" style="color:var(--sub)">이름·비밀번호 바꾸기</a> · <span id="ver"></span></p>
+  </section>
+
+  <!-- 대표이미지·상세페이지 -->
+  <section id="detail" class="hide">
+    <div class="tabs"><button id="tabNew" class="on">새 요청</button><button id="tabList">진행 현황</button></div>
+
+    <div id="paneNew">
+      <div class="card pending hide" id="pendCard"></div>
+      <div class="card">
+        <h3>① 제품 찾기</h3>
+        <div id="pickBox" class="hide picked"><div style="flex:1"><b id="pickName"></b><br><code id="pickSpec"></code></div><button class="sub small" id="unpick">바꾸기</button></div>
+        <div id="findBox">
+          <div class="row"><input id="q" placeholder="품명 일부, SPEC, 바코드" enterkeyhint="search"><button class="small" id="scanBtn" style="white-space:nowrap">📷 바코드</button></div>
+          <div id="hits"></div>
+          <p class="note" id="findMsg"></p>
+          <details style="margin-top:6px"><summary class="note">목록에 없는 제품(오늘 ERP에 등록한 제품 등)</summary>
+            <p class="note">ERP에 등록한 SPEC 6자리와 품명을 적어 주세요. ERP 자료가 새로고침되면 PC가 다시 확인합니다.</p>
+            <input id="newSpec" placeholder="SPEC 6자리" inputmode="numeric" maxlength="6" style="margin-bottom:8px">
+            <input id="newName" placeholder="품명" style="margin-bottom:8px">
+            <button class="sub small" id="newPick">이 제품으로 진행</button>
+          </details>
+        </div>
+      </div>
+      <div class="card">
+        <h3>② 사진 찍기 · 누끼 확인</h3>
+        <p class="note">한 장씩 찍으면 바로 배경이 지워집니다. 눌러서 크게 보고, 마음에 안 들면 지우고 다시 찍어 주세요. 최대 12장.</p>
+        <div class="shots" id="shots"></div>
+        <input type="file" id="cam" accept="image/*" capture="environment" class="hide">
+        <input type="file" id="album" accept="image/*" multiple class="hide">
+        <p class="note" id="cutMsg"></p>
+      </div>
+      <div class="card">
+        <h3>③ 전달할 말(선택)</h3>
+        <textarea id="memo" rows="3" placeholder="예: 색상 3가지 중 블랙만 입고, 제조사 링크 https://…"></textarea>
+        <button class="go" id="send" style="width:100%;margin-top:10px">제작 요청 보내기</button>
+        <p class="note">보낸 뒤 "접수 완료"가 떠야 끝난 것입니다. 팀장이 "작업 시작"을 누르면 PC가 제작합니다.</p>
+      </div>
+    </div>
+
+    <div id="paneList" class="hide">
+      <p class="note" id="listInfo" style="margin:12px 4px 0"></p>
+      <div id="jobs"></div>
+    </div>
+  </section>
+</div>
+
+<div id="view" class="hide"><p id="viewMsg"></p><div class="stage" id="stage"><img id="viewImg" alt=""></div>
+  <div class="row"><button class="sub" id="bgBtn">배경 바꿔 보기</button><button class="warn" id="delShot">지우고 다시 찍기</button><button id="closeView">좋음 · 닫기</button></div></div>
+<div id="scan"><div id="scanMsg"></div><div id="reader"></div><button id="scanClose">닫기</button></div>
+<div id="busy" class="hide"><div style="width:100%;max-width:420px"><b id="busyT"></b><div class="barw"><i id="busyBar"></i></div><p id="busyM"></p><p id="busyS" style="opacity:.8;font-size:13px"></p><button id="busyBtn" class="hide" style="margin-top:14px;background:#fff;color:#000"></button></div></div>
+
+<script>
+'use strict';
+const BUILD = '261218162759';
+const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
+const CUT_LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+const SCAN_LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/es/pure.min.js';
+const MAXPX = 1600, MAXSHOT = 12;
+const $ = id => document.getElementById(id);
+const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; };
+const LS = {get: k => localStorage.getItem('ilteo-' + k) || '', set: (k, v) => localStorage.setItem('ilteo-' + k, v)};
+let ROLE = '', PC = null, P = null, shots = [], picked = null, timer = null;
+
+function toast(m, ms) { const t = el('div', 'toast', m); document.body.appendChild(t); setTimeout(() => t.remove(), ms || 2600); }
+function call(fn, args, ms) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 60000);
+  return fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn, args}), signal: ctl.signal})
+    .then(r => { if (!r.ok) throw new Error('서버 응답 ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(t));
+}
+const pin = () => LS.get('pin'), who = () => LS.get('who');
+
+/* ── 기기 저장소(IndexedDB): 제품 목록, 보내는 중인 요청 ── */
+const idb = (() => {
+  let db;
+  const open = () => db ? Promise.resolve(db) : new Promise((ok, no) => {
+    const r = indexedDB.open('ilteo', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => { db = r.result; ok(db); }; r.onerror = () => no(r.error);
+  });
+  const tx = (mode, f) => open().then(d => new Promise((ok, no) => { const t = d.transaction('kv', mode), q = f(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
+  return {get: k => tx('readonly', s => s.get(k)), set: (k, v) => tx('readwrite', s => s.put(v, k)), del: k => tx('readwrite', s => s.delete(k))};
+})();
+
+/* ── 화면 전환 ── */
+function show(name) {
+  ['login', 'home', 'detail'].forEach(s => $(s).classList.toggle('hide', s !== name));
+  $('bar').classList.toggle('hide', name === 'login');
+  $('back').classList.toggle('hide', name !== 'detail');
+  $('barTitle').textContent = name === 'detail' ? '대표이미지·상세페이지' : '다솔낚시분당 일터';
+  window.scrollTo(0, 0);
+  clearInterval(timer); timer = null;
+  if (name === 'home') { refreshHome(); timer = setInterval(refreshHome, 30000); }
+  if (name === 'detail') { renderPending(); if (!$('paneList').classList.contains('hide')) loadJobs(); timer = setInterval(() => { if (!$('paneList').classList.contains('hide')) loadJobs(); else pingPc(); }, 20000); }
+}
+function setPc(pc) {
+  if (!pc) return;
+  PC = pc;
+  const e = $('pc');
+  e.className = 'pc ' + (pc.on ? 'on' : 'off');
+  e.lastChild.textContent = pc.on ? '작업 PC 켜짐' : '작업 PC 꺼짐' + (pc.beat ? ' (마지막 ' + pc.beat + ')' : '');
+}
+function pingPc() { call('hubLogin', [pin()]).then(r => { if (!r.err) setPc(r.pc); }).catch(() => {}); }
+
+/* ── 로그인 ── */
+function login() {
+  const w = $('who').value.trim(), p = $('pin').value.trim();
+  if (!w || !p) { $('loginMsg').textContent = '이름과 비밀번호를 모두 적어 주세요.'; return; }
+  $('loginBtn').disabled = true; $('loginMsg').textContent = '확인 중…';
+  call('hubLogin', [p]).then(r => {
+    $('loginBtn').disabled = false;
+    if (r.err) { $('loginMsg').textContent = r.err; return; }
+    LS.set('who', w); LS.set('pin', p); enter(r);
+  }).catch(e => { $('loginBtn').disabled = false; $('loginMsg').textContent = '연결하지 못했습니다. 인터넷을 확인해 주세요. (' + e.message + ')'; });
+}
+function enter(r) {
+  ROLE = r.role; setPc(r.pc);
+  $('hello').textContent = who() + (ROLE === 'lead' ? ' 팀장' : '') + ' 님, 안녕하세요';
+  show('home'); loadProducts(false); resumePending();
+}
+function boot() {
+  $('ver').textContent = '화면 ' + BUILD;
+  if (!pin()) { show('login'); return; }
+  $('who').value = who();
+  call('hubLogin', [pin()]).then(r => { if (r.err) { show('login'); $('loginMsg').textContent = r.err; } else enter(r); })
+    .catch(() => { ROLE = LS.get('role') || 'staff'; $('hello').textContent = who() + ' 님 · 지금은 연결이 안 됩니다'; show('home'); loadProducts(false); resumePending(); });
+}
+
+/* ── 제품 목록: 서버(ERP 자료)에서 한 번 받아 기기에 저장, 검색은 기기 안에서 바로 ── */
+function parseProducts(text) {
+  const rows = text.split('\n'), S = new Array(rows.length), N = new Array(rows.length), B = new Array(rows.length);
+  for (let i = 0; i < rows.length; i++) { const c = rows[i].split('\t'); S[i] = c[0]; N[i] = c[1] || ''; B[i] = c[2] || ''; }
+  return {S, N, B, Z: null};
+}
+function loadProducts(force) {
+  $('prodInfo').textContent = '제품 목록 확인 중…';
+  return idb.get('prod').then(saved => {
+    if (saved && !P) P = parseProducts(saved.text);
+    return call('hubProducts', [pin(), force ? '' : (saved ? saved.ver : '')], 120000).then(r => {
+      if (r.err) throw new Error(r.err);
+      if (r.same) { prodLine(saved.n, r.at, '이 기기에 저장된 목록 사용'); return; }
+      P = parseProducts(r.text);
+      prodLine(r.n, r.at, '방금 새로 받음');
+      return idb.set('prod', {ver: r.ver, n: r.n, at: r.at, text: r.text});
+    });
+  }).catch(e => { $('prodInfo').textContent = (P ? '저장된 목록 ' + P.S.length.toLocaleString() + '개로 검색합니다. ' : '제품 목록을 받지 못했습니다. ') + '(' + e.message + ')'; });
+}
+function prodLine(n, at, how) { $('prodInfo').textContent = '제품 ' + Number(n).toLocaleString() + '개 · ERP 기준 ' + (at || '시각 기록 없음') + ' · ' + how; }
+const nz = s => String(s).toLowerCase().replace(/[\s#()\[\]·,._\-\/$@!&]+/g, '');
+const unz = b => String(b).toUpperCase().replace(/^0+(?=\d+$)/, '');
+function findProducts(raw) {
+  if (!P) return [];
+  raw = String(raw).trim();
+  const out = [];
+  if (/^\S{4,}$/.test(raw) && /\d/.test(raw)) {   // SPEC·바코드
+    const z = unz(raw), spec = /^\d{1,6}$/.test(raw) ? raw.padStart(6, '0') : '';
+    for (let i = 0; i < P.S.length; i++) if (P.S[i] === spec || (P.B[i] && P.B[i].split(',').some(b => unz(b) === z))) out.push(i);
+    if (out.length) return out;
+  }
+  const words = raw.split(/\s+/).map(nz).filter(w => w);
+  if (words.join('').length < 2) return [];
+  if (!P.Z) P.Z = P.N.map(nz);
+  for (let i = 0; i < P.Z.length; i++) { const m = P.Z[i]; let ok = true; for (const w of words) if (m.indexOf(w) < 0) { ok = false; break; } if (ok) out.push(i); }
+  out.sort((a, b) => P.N[a].length - P.N[b].length);
+  return out;
+}
+function renderHits() {
+  const box = $('hits'), raw = $('q').value; box.textContent = '';
+  if (!P) { $('findMsg').textContent = '제품 목록을 아직 받지 못했습니다. 홈에서 "목록 다시 받기"를 눌러 주세요.'; return; }
+  const hit = findProducts(raw);
+  $('findMsg').textContent = raw.trim().length < 2 ? '' : hit.length ? (hit.length > 40 ? hit.length + '개 중 40개만 보입니다. 더 자세히 적어 주세요.' : '') : '찾는 제품이 없습니다. 오늘 등록한 제품이면 아래 "목록에 없는 제품"으로 진행해 주세요.';
+  hit.slice(0, 40).forEach(i => {
+    const d = el('div', 'hit'); d.appendChild(el('b', '', P.N[i])); d.appendChild(el('code', '', P.S[i]));
+    d.onclick = () => pick({spec: P.S[i], name: P.N[i]}); box.appendChild(d);
+  });
+}
+function pick(p) {
+  picked = p;
+  $('pickBox').classList.toggle('hide', !p); $('findBox').classList.toggle('hide', !!p);
+  if (p) { $('pickName').textContent = p.name; $('pickSpec').textContent = 'SPEC ' + p.spec + (p.manual ? ' · 목록에 없는 제품(직접 입력)' : ''); }
+}
+
+/* ── 바코드 ── */
+let detector = null, scanStream = null, scanTimer = null, scanBusy = false, lastScan = '', lastAt = 0;
+function loadDetector() {
+  if (detector) return Promise.resolve(detector);
+  const FMT = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf'];
+  const native = ('BarcodeDetector' in window) ? window.BarcodeDetector.getSupportedFormats().then(s => FMT.every(f => s.includes(f)) ? new window.BarcodeDetector({formats: FMT}) : null).catch(() => null) : Promise.resolve(null);
+  return native.then(d => d || import(SCAN_LIB).then(m => new m.BarcodeDetector({formats: FMT}))).then(d => (detector = d));
+}
+function openScan() {
+  $('scan').style.display = 'flex'; $('scanMsg').textContent = '카메라 준비 중…'; $('scanMsg').style.background = '#333';
+  const box = $('reader'); box.textContent = '';
+  const video = document.createElement('video'); video.setAttribute('playsinline', ''); video.muted = true; video.autoplay = true;
+  box.appendChild(video); box.appendChild(el('div', 'sframe'));
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('scanMsg').textContent = '이 브라우저에서는 카메라를 쓸 수 없습니다.'; return; }
+  Promise.all([loadDetector(), navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}})]).then(([d, stream]) => {
+    if ($('scan').style.display === 'none') { stream.getTracks().forEach(t => t.stop()); return; }
+    scanStream = stream; video.srcObject = stream;
+    return video.play().then(() => {
+      $('scanMsg').textContent = '바코드를 빨간 네모 안에 가로로 맞춰 주세요.';
+      const cv = document.createElement('canvas');
+      scanTimer = setInterval(() => {
+        if (scanBusy || !video.videoWidth) return;
+        scanBusy = true;
+        const sw = video.videoWidth, sh = video.videoHeight, bw = video.clientWidth, bh = video.clientHeight, sc = Math.max(bw / sw, bh / sh);
+        const vw = Math.min(sw, bw / sc), vh = Math.min(sh, bh / sc), x = (sw - vw) / 2 + vw * .02, y = (sh - vh) / 2 + vh * .25, w = vw * .96, h = vh * .5;
+        cv.width = w; cv.height = h; cv.getContext('2d', {willReadFrequently: true}).drawImage(video, x, y, w, h, 0, 0, w, h);
+        d.detect(cv).then(r => { scanBusy = false; if (r.length) onBarcode(String(r[0].rawValue).trim()); }, () => { scanBusy = false; });
+      }, 150);
+    });
+  }).catch(e => { $('scanMsg').textContent = (e && e.name === 'NotAllowedError' ? '카메라 사용이 허용되지 않았습니다.' : '카메라를 열지 못했습니다: ' + (e && e.message || e)) + ' 닫고 이름으로 찾아 주세요.'; $('scanMsg').style.background = '#b91c1c'; });
+}
+function closeScan() {
+  clearInterval(scanTimer); scanTimer = null;
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  $('scan').style.display = 'none'; $('reader').textContent = '';
+}
+function onBarcode(text) {
+  const now = Date.now();
+  if (text === lastScan && now - lastAt < 2500) return;
+  lastScan = text; lastAt = now;
+  const hit = findProducts(text).filter(i => P.S[i] === text.padStart(6, '0') || P.B[i].split(',').some(b => unz(b) === unz(text)));
+  if (navigator.vibrate) navigator.vibrate(80);
+  if (hit.length === 1) { closeScan(); pick({spec: P.S[hit[0]], name: P.N[hit[0]]}); toast('찾았습니다: ' + P.N[hit[0]]); }
+  else if (hit.length > 1) { closeScan(); $('q').value = text; renderHits(); toast('같은 바코드 제품이 ' + hit.length + '개입니다. 골라 주세요.'); }
+  else { $('scanMsg').textContent = text + ' — 목록에 없는 바코드입니다. 다른 면의 바코드를 찍거나 닫고 이름으로 찾아 주세요.'; $('scanMsg').style.background = '#b91c1c'; }
+}
+
+/* ── 사진 → 누끼 ── */
+let cutLib = null;
+function loadCut() { return cutLib ? Promise.resolve(cutLib) : import(CUT_LIB).then(m => (cutLib = m)); }
+function fileToCanvas(file) {
+  const draw = (src, w, h) => { const s = Math.min(1, MAXPX / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
+  if (window.createImageBitmap) return createImageBitmap(file, {imageOrientation: 'from-image'}).then(b => draw(b, b.width, b.height))
+    .catch(() => fileToCanvasImg(file, draw));
+  return fileToCanvasImg(file, draw);
+}
+function fileToCanvasImg(file, draw) {
+  return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { ok(draw(im, im.naturalWidth, im.naturalHeight)); URL.revokeObjectURL(u); }; im.onerror = () => no(new Error('사진을 열지 못했습니다.')); im.src = u; });
+}
+const toBlob = (c, type, q) => new Promise(ok => c.toBlob(ok, type, q));
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+/** 원본 캔버스 → {o: 원본 jpg(base64), m: 마스크 jpg(base64), url: 누끼 미리보기, cut: 누끼 여부} */
+async function makeShot(canvas, noCut) {
+  const w = canvas.width, h = canvas.height, oBlob = await toBlob(canvas, 'image/jpeg', 0.9);
+  const mc = document.createElement('canvas'); mc.width = w; mc.height = h; const mx = mc.getContext('2d');
+  const pc = document.createElement('canvas'); pc.width = w; pc.height = h; const px = pc.getContext('2d');
+  if (noCut) { mx.fillStyle = '#fff'; mx.fillRect(0, 0, w, h); px.drawImage(canvas, 0, 0); }
+  else {
+    const lib = await loadCut();
+    const say = (k, cur, tot) => { $('cutMsg').textContent = k.indexOf('fetch') === 0 ? '누끼 도구 받는 중 ' + (tot ? Math.round(cur / tot * 100) + '%' : '') + ' (처음 한 번만, 와이파이 권장)' : '배경 지우는 중…'; };
+    const cfg = {progress: say, output: {format: 'image/png'}, model: 'isnet_fp16'};
+    let png;
+    try { png = await lib.removeBackground(oBlob, Object.assign({device: navigator.gpu ? 'gpu' : 'cpu'}, cfg)); }
+    catch (e) { if (!navigator.gpu) throw e; png = await lib.removeBackground(oBlob, Object.assign({device: 'cpu'}, cfg)); }
+    const bm = await createImageBitmap(png);
+    px.drawImage(bm, 0, 0, w, h);
+    const d = px.getImageData(0, 0, w, h), a = d.data, md = mx.createImageData(w, h), m = md.data;
+    let solid = 0;
+    for (let i = 0; i < a.length; i += 4) { const v = a[i + 3]; m[i] = m[i + 1] = m[i + 2] = v; m[i + 3] = 255; if (v > 128) solid++; }
+    mx.putImageData(md, 0, 0);
+    if (solid < w * h * 0.005) throw new Error('제품을 찾지 못했습니다(남은 부분이 거의 없음). 배경과 구분되게 다시 찍어 주세요.');
+  }
+  const mBlob = await toBlob(mc, 'image/jpeg', 0.9), pBlob = await toBlob(pc, 'image/png');
+  return {o: await b64(oBlob), m: await b64(mBlob), url: URL.createObjectURL(pBlob), cut: !noCut, w, h};
+}
+async function addFiles(files) {
+  for (const f of files) {
+    if (shots.length >= MAXSHOT) { toast('사진은 최대 ' + MAXSHOT + '장입니다.'); break; }
+    $('cutMsg').textContent = '사진 여는 중…';
+    let cv;
+    try { cv = await fileToCanvas(f); } catch (e) { $('cutMsg').textContent = e.message; continue; }
+    const t0 = Date.now();
+    try { shots.push(await makeShot(cv, false)); $('cutMsg').textContent = '누끼 완료 (' + ((Date.now() - t0) / 1000).toFixed(1) + '초). 눌러서 크게 확인해 주세요.'; }
+    catch (e) {
+      $('cutMsg').textContent = '';
+      if (confirm('누끼를 따지 못했습니다.\n' + (e && e.message || e) + '\n\n누끼 없이 원본 그대로 넣을까요? (취소 = 이 사진 버림)')) shots.push(await makeShot(cv, true));
+    }
+    renderShots();
+  }
+}
+function renderShots() {
+  const box = $('shots'); box.textContent = '';
+  shots.forEach((s, i) => {
+    const d = el('div', 'shot'), im = el('img'); im.src = s.url; im.alt = '사진 ' + (i + 1); d.appendChild(im);
+    if (!s.cut) d.appendChild(el('span', 'tag', '누끼 없음'));
+    const x = el('button', 'x', '✕'); x.onclick = ev => { ev.stopPropagation(); delShot(i); }; d.appendChild(x);
+    d.onclick = () => openView(i); box.appendChild(d);
+  });
+  if (shots.length < MAXSHOT) {
+    const a = el('button', 'addshot', '📷 찍기'); a.onclick = () => $('cam').click(); box.appendChild(a);
+    const b = el('button', 'addshot', '🖼 앨범에서'); b.onclick = () => $('album').click(); box.appendChild(b);
+  }
+}
+let viewAt = -1, bgAt = 0;
+function openView(i) { viewAt = i; $('viewImg').src = shots[i].url; $('viewMsg').textContent = '사진 ' + (i + 1) + '/' + shots.length + (shots[i].cut ? ' · 가장자리가 깔끔한지 봐 주세요' : ' · 누끼 없음(원본)'); $('view').classList.remove('hide'); }
+function delShot(i) { URL.revokeObjectURL(shots[i].url); shots.splice(i, 1); renderShots(); }
+
+/* ── 보내기: 서버가 "접수 완료"라고 답할 때까지 이 기기에 보관하고 계속 다시 보냅니다 ── */
+let sending = false;
+function busy(t, m, s, pct, fail) {
+  $('busy').classList.remove('hide'); $('busy').classList.toggle('fail', !!fail);
+  $('busyT').textContent = t; $('busyM').textContent = m || ''; $('busyS').textContent = s || ''; $('busyBar').style.width = (pct || 0) + '%'; $('busyBtn').classList.add('hide');
+}
+async function send() {
+  if (sending) return;
+  if (!picked) { toast('① 제품을 먼저 골라 주세요.'); return; }
+  if (!shots.length) { toast('② 사진을 한 장 이상 찍어 주세요.'); return; }
+  const job = {spec: picked.spec, name: picked.name + (picked.manual ? ' [목록에 없는 제품·직접 입력]' : ''), who: who(), memo: $('memo').value.trim() + (shots.some(s => !s.cut) ? ' [누끼 없는 사진 포함: ' + shots.map((s, i) => s.cut ? '' : i + 1).filter(x => x).join(',') + '번]' : ''),
+    n: shots.length, photos: shots.map(s => ({o: s.o, m: s.m})), id: '', sent: {}, made: Date.now()};
+  await idb.set('out', job);
+  pushOut(job);
+}
+async function pushOut(job) {
+  if (sending) return;
+  sending = true;
+  const total = job.n * 2 + 2;
+  let tries = 0;
+  const step = () => (job.id ? 1 : 0) + Object.keys(job.sent).length;
+  for (;;) {
+    try {
+      busy('보내는 중', job.name, '화면을 닫지 말고 기다려 주세요. 닫혀도 다시 열면 이어서 보냅니다.', step() / total * 100);
+      if (!job.id) { const r = await call('hubJobNew', [pin(), {spec: job.spec, name: job.name, who: job.who, memo: job.memo, n: job.n}]); if (r.err) throw new Error(r.err); job.id = r.id; await idb.set('out', job); }
+      for (let i = 0; i < job.n; i++) for (const k of ['o', 'm']) {
+        if (job.sent[i + k]) continue;
+        busy('보내는 중', job.name, '사진 ' + (i + 1) + '/' + job.n + (k === 'm' ? ' (누끼)' : ' (원본)'), step() / total * 100);
+        const r = await call('hubPhoto', [pin(), job.id, i, k, job.photos[i][k]], 120000);
+        if (r.err) throw new Error(r.err);
+        job.sent[i + k] = 1; await idb.set('out', job);
+      }
+      busy('보내는 중', job.name, '서버에 사진이 모두 있는지 확인하는 중…', 96);
+      const r = await call('hubJobSubmit', [pin(), job.id]);
+      if (r.err) { if (r.got != null) job.sent = {}; throw new Error(r.err); }
+      await idb.del('out');
+      sending = false;
+      setPc(r.pc);
+      busy('접수 완료', job.name, PC && PC.on ? '팀장이 "작업 시작"을 누르면 PC가 제작합니다.' : '지금 작업 PC가 꺼져 있습니다. 요청은 서버에 보관되어 있고, PC가 켜지면 자동으로 전달됩니다. 다시 보낼 필요 없습니다.', 100);
+      $('busyBtn').textContent = '진행 현황 보기'; $('busyBtn').classList.remove('hide');
+      $('busyBtn').onclick = () => { $('busy').classList.add('hide'); resetNew(); tab('list'); };
+      renderPending();
+      return;
+    } catch (e) {
+      tries++;
+      const fatal = /비밀번호|찾지 못했|이미 접수|형식|1~12장|이름을/.test(e.message);
+      busy(fatal ? '보내지 못했습니다' : '아직 접수되지 않았습니다', job.name, (fatal ? '' : '자동으로 다시 보내는 중입니다(' + tries + '번째). ') + '사유: ' + e.message, step() / total * 100, true);
+      if (fatal) {
+        sending = false;
+        $('busyBtn').textContent = '닫기(요청은 이 기기에 남아 있음)'; $('busyBtn').classList.remove('hide'); $('busyBtn').onclick = () => { $('busy').classList.add('hide'); renderPending(); };
+        return;
+      }
+      $('busyS').textContent = '접수 완료가 뜰 때까지는 전달되지 않은 것입니다. 인터넷 연결을 확인해 주세요.';
+      await new Promise(r => setTimeout(r, Math.min(4000 + tries * 2000, 20000)));
+    }
+  }
+}
+function resetNew() { shots.forEach(s => URL.revokeObjectURL(s.url)); shots = []; renderShots(); pick(null); $('q').value = ''; $('hits').textContent = ''; $('memo').value = ''; $('cutMsg').textContent = ''; $('newSpec').value = ''; $('newName').value = ''; }
+function resumePending() { idb.get('out').then(job => { renderPending(); if (job && navigator.onLine !== false && !sending) pushOut(job); }).catch(() => {}); }
+function renderPending() {
+  idb.get('out').then(job => {
+    [$('pendCard'), $('homePending')].forEach(c => {
+      c.classList.toggle('hide', !job); c.textContent = '';
+      if (!job) return;
+      c.appendChild(el('h3', '', '⚠ 아직 접수되지 않은 요청이 있습니다'));
+      c.appendChild(el('p', 'note', job.name + ' · 사진 ' + job.n + '장 · 접수 완료가 떠야 전달된 것입니다.'));
+      const r = el('div', 'row'), a = el('button', 'go small', '다시 보내기'), b = el('button', 'sub small', '이 요청 버리기');
+      a.onclick = () => pushOut(job);
+      b.onclick = () => { if (confirm('보내지 못한 요청을 버릴까요? 사진도 같이 지워집니다.')) { if (job.id) call('hubCancel', [pin(), job.id, who()]).catch(() => {}); idb.del('out').then(renderPending); } };
+      r.appendChild(a); r.appendChild(b); c.appendChild(r);
+    });
+    $('send').disabled = !!job;
+  }).catch(() => {});
+}
+
+/* ── 진행 현황 ── */
+const STEPS = ['요청됨', '시작 승인', '작업 중', '검수 대기', '검수 승인', 'Step1 승인', 'Step1 중', 'Step2 대기', 'Step2 요청', '완료'];
+const KIND = {'올리는 중': 'wait', '요청됨': 'wait', '수정 요청': 'wait', '검수 승인': 'wait', 'Step2 대기': 'wait', '시작 승인': 'run', '작업 중': 'run', 'Step1 승인': 'run', 'Step1 중': 'run', 'Step2 요청': 'run', '검수 대기': 'review', '완료': 'ok', '취소': 'off'};
+function explain(j) {
+  const s = j['상태'], off = PC && !PC.on;
+  if (s === '올리는 중') return '사진이 아직 다 올라오지 않았습니다. 보낸 분의 폰에서 "접수 완료"가 떠야 합니다.';
+  if (s === '요청됨') return '접수됨. 팀장이 "작업 시작"을 누르면 PC가 제작합니다.';
+  if (s === '수정 요청') return '수정 요청이 들어왔습니다. 팀장이 "작업 시작"을 누르면 고쳐서 다시 만듭니다.';
+  if (s === '시작 승인' || s === 'Step1 승인') return off ? 'PC가 꺼져 있어 기다리는 중입니다. 켜지면 자동으로 시작합니다.' : 'PC가 곧 가져갑니다(1분 안).';
+  if (s === '작업 중') return 'PC가 대표이미지·상세페이지를 만드는 중입니다.';
+  if (s === '검수 대기') return '제작이 끝났습니다. 검수 화면을 보고 승인하거나 수정을 요청해 주세요.';
+  if (s === '검수 승인') return '검수 승인됨. 팀장이 "Step1 시작"을 누르면 Step2 직전까지 진행합니다.';
+  if (s === 'Step1 중') return 'PC가 Step1(이미지 올리기·ERP 엑셀 준비)을 하는 중입니다.';
+  if (s === 'Step2 대기') return 'Step2 직전까지 끝났습니다. Step2는 팀장이 진행합니다.';
+  if (s === 'Step2 요청') return '팀장이 Step2를 요청했습니다.';
+  return '';
+}
+function tab(t) {
+  $('tabNew').classList.toggle('on', t === 'new'); $('tabList').classList.toggle('on', t === 'list');
+  $('paneNew').classList.toggle('hide', t !== 'new'); $('paneList').classList.toggle('hide', t !== 'list');
+  if (t === 'list') loadJobs();
+}
+function act(fn, args, okMsg) { return call(fn, args).then(r => { if (r.err) { alert(r.err); return; } toast(okMsg); loadJobs(); }).catch(e => alert('연결하지 못했습니다. 눌린 것으로 처리되지 않았습니다. (' + e.message + ')')); }
+function loadJobs() {
+  return call('hubJobs', [pin()]).then(r => {
+    if (r.err) { $('listInfo').textContent = r.err; return; }
+    ROLE = r.role; LS.set('role', ROLE); setPc(r.pc);
+    $('listInfo').textContent = (r.pc.on ? '작업 PC 켜짐' : '작업 PC 꺼짐 — 요청은 서버에 보관되고 켜지면 이어서 처리됩니다') + ' · ' + new Date().toTimeString().slice(0, 5) + ' 기준' + (ROLE === 'lead' ? ' · 팀장 화면' : '');
+    const box = $('jobs'); box.textContent = '';
+    const live = r.jobs.filter(j => ['완료', '취소'].indexOf(j['상태']) < 0), done = r.jobs.filter(j => ['완료', '취소'].indexOf(j['상태']) >= 0);
+    if (!r.jobs.length) box.appendChild(el('p', 'note', '아직 요청이 없습니다.'));
+    live.forEach(j => box.appendChild(jobCard(j)));
+    if (done.length) { box.appendChild(el('div', 'sec', '끝난 요청')); done.slice(0, 20).forEach(j => box.appendChild(jobCard(j))); }
+  }).catch(e => { $('listInfo').textContent = '현황을 받지 못했습니다. (' + e.message + ')'; });
+}
+function jobCard(j) {
+  const s = j['상태'], fail = !!j['실패'], c = el('div', 'card job s-' + (fail ? 'bad' : KIND[s] || 'wait'));
+  const top = el('div', 'top'); top.appendChild(el('b', '', j['품명'] || '(품명 없음)')); top.appendChild(el('span', 'badge', fail ? '실패 · ' + s : s)); c.appendChild(top);
+  const at = STEPS.indexOf(s === '수정 요청' ? '요청됨' : s), st = el('div', 'steps');
+  STEPS.forEach((_, i) => st.appendChild(el('i', at < 0 ? '' : i < at ? 'd' : i === at ? 'c' : '')));
+  if (s !== '취소') c.appendChild(st);
+  c.appendChild(el('div', 'meta', 'SPEC ' + j.SPEC + ' · 사진 ' + j['사진수'] + '장 · ' + j['요청자'] + ' · ' + j['접수시각'].slice(5, 16)));
+  if (j['메모']) c.appendChild(el('div', 'meta', '전달: ' + j['메모']));
+  if (fail) c.appendChild(el('div', 'msg bad', '실패: ' + j['진행메모'] + ' — 팀장이 다시 시작을 눌러야 합니다.'));
+  else { const ex = explain(j); if (ex) c.appendChild(el('div', 'msg', ex + (j['진행메모'] ? ' · ' + j['진행메모'] : ''))); }
+  if (j['검수메모'] && (s === '수정 요청' || s === '시작 승인' || s === '작업 중')) c.appendChild(el('div', 'msg', '수정 요청(' + j['검수자'] + '): ' + j['검수메모']));
+  const acts = el('div', 'acts'), btn = (t, cls, f) => { const b = el('button', cls + ' small', t); b.onclick = f; acts.appendChild(b); };
+  if (j['검수주소'] && ['검수 대기', '검수 승인', 'Step1 승인', 'Step1 중', 'Step2 대기', 'Step2 요청', '완료', '수정 요청'].indexOf(s) >= 0) btn('검수 화면 열기', 'sub', () => window.open(j['검수주소'], '_blank'));
+  if (s === '검수 대기') {
+    btn('승인', 'go', () => { if (confirm('검수 화면을 끝까지 보셨나요? 승인하면 Step2 직전 단계로 넘어갑니다.')) act('hubReview', [pin(), j.id, who(), true, ''], '승인했습니다.'); });
+    btn('수정 요청', 'warn', () => { const m = prompt('무엇을 고칠지 적어 주세요.'); if (m && m.trim()) act('hubReview', [pin(), j.id, who(), false, m.trim()], '수정 요청을 보냈습니다.'); });
+  }
+  if (ROLE === 'lead') {
+    if (s === '요청됨' || s === '수정 요청') btn('작업 시작', 'go', () => act('hubStart', [pin(), j.id], '작업 시작을 눌렀습니다.'));
+    if (s === '검수 승인') btn('Step1 시작', 'go', () => act('hubStart', [pin(), j.id], 'Step1 시작을 눌렀습니다.'));
+    if (s === 'Step2 대기') btn('Step2 요청', 'go', () => { if (confirm('Step2는 노트북의 ERP 화면을 직접 조작합니다. 요청을 남길까요?')) act('hubStart', [pin(), j.id], 'Step2 요청을 남겼습니다.'); });
+    if (s === 'Step2 대기' || s === 'Step2 요청') btn('완료 처리', 'sub', () => { if (confirm('Step2를 마쳤으면 완료로 바꿉니다.')) act('hubDone', [pin(), j.id], '완료로 바꿨습니다.'); });
+  }
+  if (['작업 중', 'Step1 중', '완료', '취소'].indexOf(s) < 0 && (ROLE === 'lead' || s === '요청됨' || s === '올리는 중'))
+    btn('취소', 'sub', () => { if (confirm('이 요청을 취소할까요?')) act('hubCancel', [pin(), j.id, who()], '취소했습니다.'); });
+  if (acts.childNodes.length) c.appendChild(acts);
+  return c;
+}
+
+/* ── 홈 ── */
+function refreshHome() {
+  renderPending();
+  call('hubLogin', [pin()]).then(r => {
+    if (r.err) return;
+    setPc(r.pc);
+    ROLE = r.role; LS.set('role', ROLE);
+    $('hello').textContent = who() + (ROLE === 'lead' ? ' 팀장' : '') + ' 님, 안녕하세요';   // 연결이 끊긴 채로 열렸다가 다시 이어졌을 때 문구 되돌림
+    const p = r.pc, waiting = Number(p.syncReq || 0) > Number(p.syncDone || 0);
+    $('syncInfo').textContent = (waiting ? '새로고침 요청됨 — ' + (p.on ? 'PC가 처리하는 중입니다.' : 'PC가 꺼져 있어 켜지면 처리합니다.') : '') + (p.syncMsg ? ' 마지막 새로고침: ' + p.syncMsg : '');
+    idb.get('prod').then(s => { if (s && p.prodVer && s.ver !== p.prodVer) loadProducts(false); });
+  }).catch(() => {});
+}
+
+/* ── 연결 ── */
+$('loginBtn').onclick = login;
+$('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
+$('logout').onclick = e => { e.preventDefault(); LS.set('pin', ''); $('pin').value = ''; $('loginMsg').textContent = ''; show('login'); };
+$('goDetail').onclick = () => { show('detail'); renderShots(); };
+$('back').onclick = () => show('home');
+$('tabNew').onclick = () => tab('new'); $('tabList').onclick = () => tab('list');
+let qT = null; $('q').oninput = () => { clearTimeout(qT); qT = setTimeout(renderHits, 120); };
+$('unpick').onclick = () => pick(null);
+$('newPick').onclick = () => { const s = $('newSpec').value.trim(), n = $('newName').value.trim(); if (!/^\d{6}$/.test(s) || !n) { toast('SPEC 6자리와 품명을 모두 적어 주세요.'); return; } const hit = P ? P.S.indexOf(s) : -1; if (hit >= 0) { pick({spec: s, name: P.N[hit]}); toast('목록에 있는 제품입니다: ' + P.N[hit]); } else pick({spec: s, name: n, manual: true}); };
+$('scanBtn').onclick = openScan; $('scanClose').onclick = closeScan;
+$('cam').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
+$('album').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
+$('closeView').onclick = () => $('view').classList.add('hide');
+$('delShot').onclick = () => { $('view').classList.add('hide'); delShot(viewAt); $('cam').click(); };
+$('bgBtn').onclick = () => { bgAt = (bgAt + 1) % 3; $('stage').className = 'stage' + ['', ' white', ' black'][bgAt]; };
+$('send').onclick = send;
+$('syncBtn').onclick = () => call('hubSyncReq', [pin(), who()]).then(r => { if (r.err) { alert(r.err); return; } toast(r.pc.on ? '요청했습니다. PC가 곧 처리합니다.' : '요청했습니다. PC가 꺼져 있어 켜지면 처리합니다.', 4000); refreshHome(); }).catch(e => alert('연결하지 못했습니다. 요청되지 않았습니다. (' + e.message + ')'));
+$('reloadProd').onclick = () => loadProducts(true);
+window.addEventListener('online', resumePending);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !sending) resumePending(); });
+boot();
+</script>
+</body>
+</html>
