@@ -246,7 +246,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 
 <script>
 'use strict';
-const BUILD = '261221152616';
+const BUILD = '261221161736';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 const SCAN_LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/es/pure.min.js';
@@ -380,16 +380,18 @@ function pick(p) {
   picked = p;
   $('pickBox').classList.toggle('hide', !p); $('findBox').classList.toggle('hide', !!p);
   if (p) { $('pickName').textContent = p.name; $('pickSpec').textContent = 'SPEC ' + p.spec + (p.manual ? ' · 목록에 없는 제품(직접 입력)' : ''); }
-  saveDraft();
+  const sv = saveDraft();
+  if (p && scanHeavy) { scanHeavy = false; LS.set('screen', 'detail'); sv.then(() => location.reload()); }   // 고른 제품은 보관돼 있으니, 화면을 한 번 새로 열어 바코드 도구가 쓰던 메모리를 비움
 }
 
 /* ── 바코드 ── */
+let scanHeavy = false;   // 바코드 도구(아이폰 등은 따로 받아 씀)가 메모리에 올라와 있음 → 누끼 도구와 같이 있으면 폰 메모리가 모자라 화면이 내려감
 let detector = null, scanStream = null, scanTimer = null, scanBusy = false, lastScan = '', lastAt = 0;
 function loadDetector() {
   if (detector) return Promise.resolve(detector);
   const FMT = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf'];
   const native = ('BarcodeDetector' in window) ? window.BarcodeDetector.getSupportedFormats().then(s => FMT.every(f => s.includes(f)) ? new window.BarcodeDetector({formats: FMT}) : null).catch(() => null) : Promise.resolve(null);
-  return native.then(d => d || import(SCAN_LIB).then(m => new m.BarcodeDetector({formats: FMT}))).then(d => (detector = d));
+  return native.then(d => d || import(SCAN_LIB).then(m => { scanHeavy = true; return new m.BarcodeDetector({formats: FMT}); })).then(d => (detector = d));
 }
 function openScan() {
   $('scan').style.display = 'flex'; $('scanMsg').textContent = '카메라 준비 중…'; $('scanMsg').style.background = '#333';
