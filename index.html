@@ -86,6 +86,16 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 .job .msg{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px;background:#f6f3ea;line-height:1.45}
 .job .msg.bad{background:#fde8e8;color:#8f1515}
 .job .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.job .check{margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.job .check>b{display:block;margin-bottom:6px}
+.job .ckrow{display:flex;gap:10px;padding:5px 0;border-top:1px solid #eee;font-size:14px;line-height:1.4}
+.job .ckrow span,.job .ckin span{flex:0 0 84px;color:var(--sub);font-size:13px}
+.job .ckrow em{flex:1;font-style:normal;word-break:break-all}
+.job .ckrow em.empty{color:#b91c1c;font-weight:700}
+.job .ckin{display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid #eee}
+.job .ckin input,.job .ckin textarea{flex:1;padding:8px 10px;font-size:15px}
+.job .cknote{margin-top:8px;font-size:13px;font-weight:700}
+.job .check .note.bad{color:#8f1515}
 .sec{margin:18px 4px 0;font-size:14px;font-weight:700;color:var(--sub)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-size:14px;max-width:88%}
 .pending{background:#fff7e6;border:1.5px solid var(--gold)}
@@ -246,7 +256,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 
 <script>
 'use strict';
-const BUILD = '261221173145';
+const BUILD = '261222110105';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 const SCAN_LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/es/pure.min.js';
@@ -681,9 +691,9 @@ function renderPending() {
 }
 
 /* ── 진행 현황 ── */
-const STEPS = ['요청됨', '시작 승인', '작업 중', '검수 대기', '검수 승인', 'Step1 승인', 'Step1 중', 'Step2 대기', 'Step2 요청', '완료'];
+const STEPS = ['요청됨', '시작 승인', '작업 중', '검수 대기', '검수 승인', 'Step1 승인', 'Step1 중', 'Step2 대기', 'Step2 요청', 'Step2 중', '완료'];
 const STEPS_SWAP = ['교체 요청', '교체 중', '완료'];
-const KIND = {'교체 요청': 'run', '교체 중': 'run', '올리는 중': 'wait', '요청됨': 'wait', '수정 요청': 'wait', '검수 승인': 'wait', 'Step2 대기': 'wait', '시작 승인': 'run', '작업 중': 'run', 'Step1 승인': 'run', 'Step1 중': 'run', 'Step2 요청': 'run', '검수 대기': 'review', '완료': 'ok', '취소': 'off'};
+const KIND = {'교체 요청': 'run', '교체 중': 'run', '올리는 중': 'wait', '요청됨': 'wait', '수정 요청': 'wait', '검수 승인': 'wait', 'Step2 대기': 'wait', '시작 승인': 'run', '작업 중': 'run', 'Step1 승인': 'run', 'Step1 중': 'run', 'Step2 요청': 'run', 'Step2 중': 'run', '검수 대기': 'review', '완료': 'ok', '취소': 'off'};
 function explain(j) {
   const s = j['상태'], off = PC && !PC.on;
   if (s === '올리는 중') return '사진이 아직 다 올라오지 않았습니다. 보낸 분의 폰에서 "접수 완료"가 떠야 합니다.';
@@ -697,8 +707,10 @@ function explain(j) {
   if (s === '검수 대기') return '제작이 끝났습니다. 검수 화면을 보고 승인하거나 수정을 요청해 주세요.';
   if (s === '검수 승인') return '검수 승인됨. "Step1 시작"을 누르면 Step2 직전까지 진행합니다.';
   if (s === 'Step1 중') return 'PC가 Step1(이미지 올리기·ERP 엑셀 준비)을 하는 중입니다.';
-  if (s === 'Step2 대기') return 'Step2 직전까지 끝났습니다. Step2는 팀장이 진행합니다.';
-  if (s === 'Step2 요청') return '팀장이 Step2를 요청했습니다.';
+  if (s === 'Step2 대기') return ROLE === 'lead' ? 'Step2 직전까지 끝났습니다. 아래 점검표를 확인하고 "Step2 진행"을 눌러 주세요.' : 'Step2 직전까지 끝났습니다. Step2는 팀장이 진행합니다(팀장 비밀번호로 들어와야 버튼이 보입니다).';
+  if (s === 'Step2 요청') return off ? 'PC가 꺼져 있어 기다리는 중입니다. 켜지면 Step2를 시작합니다.' : 'PC가 곧 Step2를 시작합니다(1분 안). 노트북을 만지지 마세요.';
+  if (s === '완료') return '끝났습니다.';
+  if (s === 'Step2 중') return 'PC가 노트북 ERP·사방넷 화면을 자동 조작하는 중입니다. 끝날 때까지 노트북을 만지지 마세요.';
   return '';
 }
 function tab(t) {
@@ -733,18 +745,55 @@ function jobCard(j) {
   if (j['검수메모'] && (s === '수정 요청' || s === '시작 승인' || s === '작업 중')) c.appendChild(el('div', 'msg', '수정 요청(' + j['검수자'] + '): ' + j['검수메모']));
   const acts = el('div', 'acts'), btn = (t, cls, f) => { const b = el('button', cls + ' small', t); b.onclick = f; acts.appendChild(b); };
   if (swap && j['교체대상']) btn('올라간 그림 보기', 'sub', () => window.open(IMG_HOST + j['교체대상'] + '?t=' + Date.now(), '_blank'));
-  if (j['검수주소'] && ['검수 대기', '검수 승인', 'Step1 승인', 'Step1 중', 'Step2 대기', 'Step2 요청', '완료', '수정 요청'].indexOf(s) >= 0) btn('검수 화면 열기', 'sub', () => window.open(j['검수주소'], '_blank'));
+  if (j['검수주소'] && ['검수 대기', '검수 승인', 'Step1 승인', 'Step1 중', 'Step2 대기', 'Step2 요청', 'Step2 중', '완료', '수정 요청'].indexOf(s) >= 0) btn('검수 화면 열기', 'sub', () => window.open(j['검수주소'], '_blank'));
   if (s === '검수 대기') {
     btn('승인', 'go', () => { if (confirm('검수 화면을 끝까지 보셨나요? 승인하면 Step2 직전 단계로 넘어갑니다.')) act('hubReview', [pin(), j.id, who(), true, ''], '승인했습니다.'); });
     btn('수정 요청', 'warn', () => { const m = prompt('무엇을 고칠지 적어 주세요.'); if (m && m.trim()) act('hubReview', [pin(), j.id, who(), false, m.trim()], '수정 요청을 보냈습니다.'); });
   }
   if (s === '요청됨' || s === '수정 요청') btn('작업 시작', 'go', () => act('hubStart', [pin(), j.id, who()], '작업 시작을 눌렀습니다.'));   // 직원 누구나(팀장님 261221 결정)
   if (s === '검수 승인') btn('Step1 시작', 'go', () => act('hubStart', [pin(), j.id, who()], 'Step1 시작을 눌렀습니다.'));
-  if (ROLE === 'lead') {   // Step2 는 노트북 ERP 화면을 직접 조작하는 단계라 팀장만
-    if (s === 'Step2 대기') btn('Step2 요청', 'go', () => { if (confirm('Step2는 노트북의 ERP 화면을 직접 조작합니다. 요청을 남길까요?')) act('hubStart', [pin(), j.id, who()], 'Step2 요청을 남겼습니다.'); });
-    if (s === 'Step2 대기' || s === 'Step2 요청') btn('완료 처리', 'sub', () => { if (confirm('Step2를 마쳤으면 완료로 바꿉니다.')) act('hubDone', [pin(), j.id], '완료로 바꿨습니다.'); });
+  if (s === 'Step2 대기') {   // Step2 전 점검표(전 직원이 볼 수 있고, 고치기·진행은 팀장만 — 팀장님 261222 지시)
+    let ck = null;
+    try { ck = j['점검'] ? JSON.parse(j['점검']) : null; } catch (e) { ck = {err: '점검표를 읽지 못했습니다(내용이 잘림).'}; }
+    const box = el('div', 'check'), ins = {};
+    box.appendChild(el('b', '', 'Step2 전 점검표'));
+    if (!ck) box.appendChild(el('p', 'note', PC && PC.on ? '점검표를 준비하는 중입니다(1분 안). 잠시 뒤 새로 열어 주세요.' : '작업 PC가 꺼져 있어 점검표가 아직 없습니다. PC가 켜지면 채워집니다.'));
+    else if (ck.err) box.appendChild(el('p', 'note bad', ck.err));
+    else {
+      const line = (k, v) => { const r = el('div', 'ckrow'); r.appendChild(el('span', '', k)); r.appendChild(el('em', v ? '' : 'empty', v || '빈칸')); box.appendChild(r); };
+      line('모델명', ck.M002);
+      line('옵션 ' + ck['행수'] + '개', (ck['옵션'] || []).map(o => o[1] + ' (' + o[0] + ')').join(' · ') + (ck['행수'] > (ck['옵션'] || []).length ? ' … 외 ' + (ck['행수'] - ck['옵션'].length) + '개' : ''));
+      line('옵션그룹', ck['옵션그룹']);
+      line('대표이미지', typeof ck['대표'] === 'number' ? ck['대표'] + '장' : String(ck['대표']));
+      line('상세 그림', ck['상세그림'] + '개(끝의 매장 약도 포함)');
+      [['M004', '제조사'], ['M005', '원산지'], ['M006', '브랜드'], ['M051', '검색어(쉼표, 10개까지)']].forEach(x => {
+        if (ROLE !== 'lead') { line(x[1], ck[x[0]]); return; }
+        const r = el('label', 'ckin'); r.appendChild(el('span', '', x[1]));
+        const i = el(x[0] === 'M051' ? 'textarea' : 'input'); i.value = ck[x[0]] || ''; if (x[0] === 'M051') i.rows = 3; i.placeholder = '빈칸';
+        r.appendChild(i); box.appendChild(r); ins[x[0]] = i;
+      });
+      if ((ck['확인필요'] || []).length) {
+        box.appendChild(el('div', 'cknote', '확인 필요'));
+        ck['확인필요'].forEach(t => box.appendChild(el('p', 'note', '· ' + t)));
+        if (ck['확인필요줄임']) box.appendChild(el('p', 'note', '… 외 ' + ck['확인필요줄임'] + '줄은 검수 화면에서 볼 수 있습니다.'));
+      }
+      box.appendChild(el('p', 'note', '엑셀 읽은 시각 ' + (ck['읽은시각'] || '') + ' · 모델명·옵션명을 고쳐야 하면 팀장에게 알려 주세요(여기서는 못 고칩니다).'));
+    }
+    c.appendChild(box);
+    if (ROLE === 'lead') {
+      if (ck && !ck.err) btn('Step2 진행', 'go', () => {
+        const ed = {}; Object.keys(ins).forEach(k => { const v = ins[k].value.replace(/\s+/g, ' ').trim(); if (v !== (ck[k] || '')) ed[k] = v; });
+        const ch = Object.keys(ed).map(k => ({M004: '제조사', M005: '원산지', M006: '브랜드', M051: '검색어'})[k] + ' → ' + (ed[k] || '빈칸'));
+        const blank = [['M005', '원산지'], ['M004', '제조사'], ['M051', '검색어']].filter(x => !(x[0] in ed ? ed[x[0]] : ck[x[0]])).map(x => x[1]);
+        if (confirm('Step2를 시작합니다. 노트북의 ERP·사방넷 화면을 자동으로 조작합니다.\n\n· 노트북이 켜져 있고 화면이 잠겨 있지 않아야 합니다\n· ERP가 로그인된 채 열려 있어야 합니다\n· 끝날 때까지 노트북을 만지면 안 됩니다'
+          + (ch.length ? '\n\n고친 값: ' + ch.join(' / ') : '') + (blank.length ? '\n\n★빈칸인 채로 올라갑니다: ' + blank.join(', ') : '') + '\n\n시작할까요?'))
+          act('hubStep2', [pin(), j.id, ed], 'Step2 진행을 눌렀습니다.');
+      });
+      btn('점검표 다시 읽기', 'sub', () => act('hubRecheck', [pin(), j.id], '점검표를 다시 읽습니다(1분 안).'));
+    }
   }
-  if (['작업 중', 'Step1 중', '교체 중', '완료', '취소'].indexOf(s) < 0 && (ROLE === 'lead' || s === '요청됨' || s === '올리는 중' || s === '교체 요청'))
+  if (ROLE === 'lead' && (s === 'Step2 대기' || s === 'Step2 요청')) btn('완료 처리(직접 마친 경우)', 'sub', () => { if (confirm('노트북에서 Step2를 직접 마쳤을 때만 누릅니다. 완료로 바꿀까요?')) act('hubDone', [pin(), j.id], '완료로 바꿨습니다.'); });
+  if (['작업 중', 'Step1 중', 'Step2 중', '교체 중', '완료', '취소'].indexOf(s) < 0 && (ROLE === 'lead' || s === '요청됨' || s === '올리는 중' || s === '교체 요청'))
     btn('취소', 'sub', () => { if (confirm('이 요청을 취소할까요?')) act('hubCancel', [pin(), j.id, who()], '취소했습니다.'); });
   if (acts.childNodes.length) c.appendChild(acts);
   return c;
