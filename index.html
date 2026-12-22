@@ -67,7 +67,8 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 #view .stage{flex:1;min-height:0;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;
  background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0) 0 0/24px 24px}
 #view .stage.white{background:#fff}#view .stage.black{background:#111}
-#view img{max-width:100%;max-height:100%}
+#view img,#view canvas{max-width:100%;max-height:100%}
+#view canvas{touch-action:none}
 #view .row{margin-top:10px}#view .row button{flex:1}
 #view p{color:#fff;margin:0 0 8px;font-size:14px;text-align:center}
 #busy{position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.9);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -257,15 +258,18 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
   </section>
 </div>
 
-<div id="view" class="hide"><p id="viewMsg"></p><div class="stage" id="stage"><img id="viewImg" alt=""></div>
+<div id="view" class="hide"><p id="viewMsg"></p><div class="stage" id="stage"><img id="viewImg" alt=""><canvas id="editCv" class="hide"></canvas></div>
+  <div id="viewBtns"><div class="row"><button class="go" id="editBtn">✂ 잘못 남은 부분 지우기</button></div>
   <div class="row"><button class="sub" id="rotBtn">↻ 90° 돌리기</button><button class="sub" id="frontBtn">맨 앞으로</button><button class="sub hide" id="optBtn">옵션 바꾸기</button></div>
   <div class="row"><button class="sub" id="bgBtn">배경 바꿔 보기</button><button class="warn" id="delShot">지우고 다시 찍기</button><button id="closeView">좋음 · 닫기</button></div></div>
+  <div id="editBtns" class="hide"><div class="row"><button class="sub" id="edUndo">↩ 되돌리기</button><button class="sub" id="edBig">큰 덩어리만 남기기</button></div>
+  <div class="row"><button class="sub" id="edSize">붓: 보통</button><button class="sub" id="edCancel">취소</button><button id="edDone">지우기 끝</button></div></div></div>
 <div id="scan"><div id="scanMsg"></div><div id="reader"></div><button id="scanClose">닫기</button></div>
 <div id="busy" class="hide"><div style="width:100%;max-width:420px"><b id="busyT"></b><div class="barw"><i id="busyBar"></i></div><p id="busyM"></p><p id="busyS" style="opacity:.8;font-size:13px"></p><button id="busyBtn" class="hide" style="margin-top:14px;background:#fff;color:#000"></button></div></div>
 
 <script>
 'use strict';
-const BUILD = '261222131758';
+const BUILD = '261222133625';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -558,6 +562,7 @@ async function makeShot(canvas, noCut) {
   const w = canvas.width, h = canvas.height, oBlob = await toBlob(canvas, 'image/jpeg', 0.9);
   const mc = document.createElement('canvas'); mc.width = w; mc.height = h; const mx = mc.getContext('2d');
   const pc = document.createElement('canvas'); pc.width = w; pc.height = h; const px = pc.getContext('2d');
+  let parts = 1;
   try {
     if (noCut) { mx.fillStyle = '#fff'; mx.fillRect(0, 0, w, h); px.drawImage(canvas, 0, 0); }
     else {
@@ -567,6 +572,7 @@ async function makeShot(canvas, noCut) {
       let solid = 0;
       for (let i = 0; i < a.length; i++) if (a[i] > 128) solid++;
       if (solid < a.length * 0.005) throw new Error('제품을 찾지 못했습니다(남은 부분이 거의 없음). 배경과 구분되게 다시 찍어 주세요.');
+      parts = pieces(a, 1024, 1024, 16).size.filter((v, i) => i && v >= 40).length;
       const ac = document.createElement('canvas'); ac.width = ac.height = 1024;
       const ax = ac.getContext('2d'), ad = ax.createImageData(1024, 1024), q = ad.data;
       for (let i = 0, j = 0; i < a.length; i++, j += 4) { q[j] = q[j + 1] = q[j + 2] = 255; q[j + 3] = a[i]; }
@@ -576,7 +582,7 @@ async function makeShot(canvas, noCut) {
       freeCv(ac);
     }
     const mBlob = await toBlob(mc, 'image/jpeg', 0.9), pBlob = await toBlob(pc, 'image/png');
-    return {o: await b64(oBlob), m: await b64(mBlob), p: pBlob, url: URL.createObjectURL(pBlob), cut: !noCut, w, h, spec: ''};
+    return {o: await b64(oBlob), m: await b64(mBlob), p: pBlob, url: URL.createObjectURL(pBlob), cut: !noCut, w, h, spec: '', parts};
   } finally { freeCv(mc); freeCv(pc); }
 }
 /* 누끼 도중 폰이 화면을 내려 버려도(메모리 부족 등) 사진과 진행 상태가 남도록:
@@ -600,7 +606,7 @@ async function addFiles(files, mode) {
       let shot = null;
       try {
         shot = await makeShot(cv, noCut);
-        $('cutMsg').textContent = head + (noCut ? '누끼 없이 넣었습니다.' : '누끼 완료 (' + ((Date.now() - t0) / 1000).toFixed(1) + '초). 눌러서 크게 확인해 주세요.');
+        $('cutMsg').textContent = head + (noCut ? '누끼 없이 넣었습니다.' : '누끼 완료 (' + ((Date.now() - t0) / 1000).toFixed(1) + '초). ' + (shot.parts > 1 ? '떨어진 조각이 ' + (shot.parts - 1) + '개 같이 남았습니다. 필요 없으면 사진을 눌러 지워 주세요.' : '눌러서 크게 확인해 주세요.'));
       } catch (e) {
         $('cutMsg').textContent = '';
         if (!noCut && confirm(head + '누끼를 따지 못했습니다.\n' + (e && e.message || e) + '\n\n누끼 없이 원본 그대로 넣을까요? 작업 PC가 배경을 지웁니다. (취소 = 이 사진 버림)')) shot = await makeShot(cv, true);
@@ -688,10 +694,119 @@ function openView(i) {
   const s = shots[i], multi = picks.length > 1, at = picks.findIndex(p => p.spec === s.spec);
   viewAt = i; $('viewImg').src = s.url;
   $('viewMsg').textContent = (multi && at >= 0 ? '옵션 ' + (at + 1) + '. ' + picks[at].name + ' · ' : '사진 ' + (i + 1) + '/' + shots.length + ' · ') + (s.cut ? '가장자리가 깔끔한지 봐 주세요' : '누끼 없음(원본)');
-  $('optBtn').classList.toggle('hide', !multi);
+  $('optBtn').classList.toggle('hide', !multi); $('editBtn').classList.toggle('hide', !s.cut);
   $('view').classList.remove('hide');
 }
 function delShot(i) { URL.revokeObjectURL(shots[i].url); shots.splice(i, 1); renderShots(); saveDraft(); }
+/* ── 누끼 손보기: 잘못 남은 부분을 지웁니다(누끼를 다시 따지 않음). 원본 사진은 그대로, 누끼와 마스크만 바뀝니다 ── */
+/** 불투명한 덩어리 나누기: a = 불투명도 배열 → {lab: 칸마다 덩어리 번호(0 = 빈 곳), size: 번호별 넓이} */
+function pieces(a, w, h, th) {
+  const lab = new Int32Array(w * h), st = new Int32Array(w * h), size = [0], last = w * (h - 1);
+  let n = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (lab[i] || a[i] <= th) continue;
+    let top = 0, cnt = 0; st[top++] = i; lab[i] = ++n;
+    while (top) {
+      const p = st[--top], x = p % w; cnt++;
+      if (x > 0 && !lab[p - 1] && a[p - 1] > th) { lab[p - 1] = n; st[top++] = p - 1; }
+      if (x < w - 1 && !lab[p + 1] && a[p + 1] > th) { lab[p + 1] = n; st[top++] = p + 1; }
+      if (p >= w && !lab[p - w] && a[p - w] > th) { lab[p - w] = n; st[top++] = p - w; }
+      if (p < last && !lab[p + w] && a[p + w] > th) { lab[p + w] = n; st[top++] = p + w; }
+    }
+    size.push(cnt);
+  }
+  return {lab, size};
+}
+const ED = {x: null, undo: [], size: 1, down: null, moved: false, last: null, dirty: false, on: false};
+const ED_SIZES = [['가늘게', 0.012], ['보통', 0.03], ['굵게', 0.07]];
+function edMode(on) {
+  ED.on = on;
+  $('editCv').classList.toggle('hide', !on); $('viewImg').classList.toggle('hide', on);
+  $('editBtns').classList.toggle('hide', !on); $('viewBtns').classList.toggle('hide', on);
+}
+async function openEdit() {
+  const s = shots[viewAt]; if (!s || !s.cut || ED.on) return;
+  let im;
+  try { im = await loadImg(s.url); } catch (e) { toast(e.message); return; }
+  const c = $('editCv'); c.width = s.w; c.height = s.h;
+  ED.x = c.getContext('2d', {willReadFrequently: true}); ED.x.clearRect(0, 0, s.w, s.h); ED.x.drawImage(im, 0, 0, s.w, s.h);
+  ED.undo = []; ED.dirty = false; ED.down = null; $('edUndo').disabled = true;
+  $('edSize').textContent = '붓: ' + ED_SIZES[ED.size][0];
+  edMode(true);
+  $('viewMsg').textContent = '지울 조각을 톡 누르면 그 덩어리가 통째로 지워집니다. 문지르면 문지른 자리만 지워집니다.';
+}
+function edSnap(img) {
+  const c = $('editCv');
+  ED.undo.push(img || ED.x.getImageData(0, 0, c.width, c.height)); if (ED.undo.length > 4) ED.undo.shift();
+  ED.dirty = true; $('edUndo').disabled = false;
+}
+function edPieces() {
+  const c = $('editCv'), w = c.width, h = c.height, img = ED.x.getImageData(0, 0, w, h), d = img.data, a = new Uint8Array(w * h);
+  for (let i = 0, j = 3; i < a.length; i++, j += 4) a[i] = d[j];
+  return Object.assign(pieces(a, w, h, 16), {img, w, h});
+}
+/** 번호 keep(남길 덩어리) 또는 drop(지울 덩어리) 하나만 줍니다 */
+function edApply(P, keep, drop) {
+  const out = new ImageData(new Uint8ClampedArray(P.img.data), P.w, P.h), d = out.data, lab = P.lab;
+  for (let i = 0, j = 3; i < lab.length; i++, j += 4) if (lab[i] && (keep ? lab[i] !== keep : lab[i] === drop)) d[j] = 0;
+  edSnap(P.img); ED.x.putImageData(out, 0, 0);
+}
+function edTap(px, py) {
+  const P = edPieces(), w = P.w, h = P.h, R = Math.round(Math.max(w, h) * 0.02);
+  let best = 0, bd = 1e9;
+  px = Math.round(px); py = Math.round(py);
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    const x = px + dx, y = py + dy; if (x < 0 || y < 0 || x >= w || y >= h) continue;
+    const l = P.lab[y * w + x], dd = dx * dx + dy * dy;
+    if (l && dd < bd) { bd = dd; best = l; }
+  }
+  if (!best) { toast('여기에는 지울 것이 없습니다.'); return; }
+  if (P.size[best] === Math.max.apply(null, P.size) && !confirm('가장 큰 덩어리입니다(제품 본체로 보입니다). 지울까요?')) return;
+  edApply(P, 0, best);
+}
+function edBig() {
+  const P = edPieces(), n = P.size.length - 1;
+  if (n < 2) { toast('떨어진 조각이 없습니다.'); return; }
+  const big = P.size.indexOf(Math.max.apply(null, P.size));
+  edApply(P, big, 0); toast('떨어진 조각 ' + (n - 1) + '개를 지웠습니다. 제품이 같이 지워졌으면 되돌리기를 눌러 주세요.', 4500);
+}
+function edUndo() { const img = ED.undo.pop(); if (img) ED.x.putImageData(img, 0, 0); $('edUndo').disabled = !ED.undo.length; }
+function edPos(e) { const c = $('editCv'), r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }
+function edWire() {
+  const c = $('editCv');
+  c.onpointerdown = e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {} ED.down = {x: e.clientX, y: e.clientY, p: edPos(e)}; ED.moved = false; };
+  c.onpointermove = e => {
+    if (!ED.down) return;
+    if (!ED.moved) { if (Math.hypot(e.clientX - ED.down.x, e.clientY - ED.down.y) < 8) return; ED.moved = true; edSnap(); ED.last = ED.down.p; }
+    const p = edPos(e), x = ED.x;
+    x.save(); x.globalCompositeOperation = 'destination-out'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = Math.max(c.width, c.height) * ED_SIZES[ED.size][1];
+    x.beginPath(); x.moveTo(ED.last[0], ED.last[1]); x.lineTo(p[0], p[1]); x.stroke(); x.restore();
+    ED.last = p;
+  };
+  c.onpointerup = () => { const d = ED.down; ED.down = null; if (d && !ED.moved) edTap(d.p[0], d.p[1]); };
+  c.onpointercancel = () => { ED.down = null; };
+}
+async function closeEdit(save) {
+  const s = shots[viewAt], c = $('editCv');
+  if (save && ED.dirty && s) {
+    const w = c.width, h = c.height, d = ED.x.getImageData(0, 0, w, h).data;
+    let solid = 0; for (let j = 3; j < d.length; j += 4) if (d[j] > 128) solid++;
+    if (solid < w * h * 0.002) { alert('남은 부분이 거의 없습니다. 되돌리기를 눌러 주세요.'); return; }
+    const wc = document.createElement('canvas'); wc.width = w; wc.height = h; const wx = wc.getContext('2d');
+    wx.drawImage(c, 0, 0); wx.globalCompositeOperation = 'source-in'; wx.fillStyle = '#fff'; wx.fillRect(0, 0, w, h);     // 남은 부분을 흰색으로
+    const mc = document.createElement('canvas'); mc.width = w; mc.height = h; const mx = mc.getContext('2d');
+    mx.fillStyle = '#000'; mx.fillRect(0, 0, w, h); mx.drawImage(wc, 0, 0);
+    const mBlob = await toBlob(mc, 'image/jpeg', 0.9), pBlob = await toBlob(c, 'image/png');
+    freeCv(wc); freeCv(mc);
+    if (!mBlob || !pBlob) { alert('그림을 만들지 못했습니다. 다시 눌러 주세요.'); return; }
+    const mb = await b64(mBlob);
+    URL.revokeObjectURL(s.url);
+    Object.assign(s, {m: mb, p: pBlob, url: URL.createObjectURL(pBlob), parts: 1});
+    renderShots(); await saveDraft();
+  }
+  ED.undo = []; ED.x = null; freeCv(c); edMode(false);
+  if (s) openView(viewAt);
+}
 /* 90도 돌리기(시계 방향): 원본·마스크·누끼를 같이 돌립니다. 누끼를 다시 따지 않습니다. */
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('사진을 열지 못했습니다.')); im.src = src; });
 async function rot90(src, type, q) {
@@ -1098,6 +1213,10 @@ $('album').onchange = e => { const f = [...e.target.files]; e.target.value = '';
 $('closeView').onclick = () => $('view').classList.add('hide');
 $('delShot').onclick = () => { $('view').classList.add('hide'); shotFor = shots[viewAt] ? shots[viewAt].spec : ''; delShot(viewAt); $('cam').click(); };
 $('rotBtn').onclick = () => rotateShot(viewAt);
+edWire();
+$('editBtn').onclick = openEdit; $('edUndo').onclick = edUndo; $('edBig').onclick = edBig;
+$('edSize').onclick = () => { ED.size = (ED.size + 1) % ED_SIZES.length; $('edSize').textContent = '붓: ' + ED_SIZES[ED.size][0]; };
+$('edCancel').onclick = () => closeEdit(false); $('edDone').onclick = () => closeEdit(true);
 $('frontBtn').onclick = () => { if (viewAt > 0) { shots.unshift(shots.splice(viewAt, 1)[0]); viewAt = 0; renderShots(); openView(0); saveDraft(); } toast('맨 앞으로 옮겼습니다.'); };
 $('optBtn').onclick = () => { const s = shots[viewAt]; if (!s || picks.length < 2) return; const at = picks.findIndex(p => p.spec === s.spec); s.spec = picks[(at + 1) % picks.length].spec; renderShots(); openView(viewAt); saveDraft(); };
 window.addEventListener('pagehide', killCut);
