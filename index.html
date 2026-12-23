@@ -341,7 +341,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 
 <script>
 'use strict';
-const BUILD = '261223163055';
+const BUILD = '261223175100';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -1093,7 +1093,7 @@ function jobCard(j) {
   else { const ex = explain(j); if (ex) c.appendChild(el('div', 'msg', ex + (j['진행메모'] ? ' · ' + j['진행메모'] : ''))); }
   if (j['검수메모'] && (s === '수정 요청' || s === '시작 승인' || s === '작업 중')) c.appendChild(el('div', 'msg', '수정 요청(' + j['검수자'] + '): ' + j['검수메모']));
   const acts = el('div', 'acts'), btn = (t, cls, f) => { const b = el('button', cls + ' small', t); b.onclick = f; acts.appendChild(b); };
-  if (swap && j['교체대상']) btn('올라간 그림 보기', 'sub', () => window.open(IMG_HOST + j['교체대상'] + '?t=' + Date.now(), '_blank'));
+  if (swap && j['교체대상']) btn('올라간 그림 보기', 'sub', () => window.open(imgUrl(j['교체대상']) + '?t=' + Date.now(), '_blank'));
   if (j['검수주소'] && ['검수 대기', '검수 승인', 'Step1 승인', 'Step1 중', 'Step2 대기', 'Step2 요청', 'Step2 중', '완료', '수정 요청'].indexOf(s) >= 0) btn('검수 화면 열기', 'sub', () => window.open(j['검수주소'], '_blank'));
   if (s === '검수 대기') {
     btn('승인', 'go', () => { if (confirm('검수 화면을 끝까지 보셨나요? 승인하면 Step2 직전 단계로 넘어갑니다.')) act('hubReview', [pin(), j.id, who(), true, ''], '승인했습니다.'); });
@@ -1149,15 +1149,50 @@ function jobCard(j) {
 }
 
 /* ── 기존 상세 교체 ── */
-const SW = {rows: null, by: {}, pick: null, target: null, file: null, pending: false};
+// SW.by = 이미지 서버에서 SPEC 이름으로 찾은 상세(작업 PC 가 6시간마다 읽음), SW.m = ERP 모델 상세에 적힌 그림(SPEC → 대상 글자들, 예전 서버는 'o:' 로 시작, '#수' = 같이 쓰는 상품 수)
+const SW = {rows: null, by: {}, m: {}, mVer: '', mAt: '', mN: 0, pick: null, target: null, file: null, pending: false};
+const OLD_IMG_HOST = 'https://dasolfc.speedgabia.com';
+function imgUrl(t) { t = String(t || ''); return t.indexOf('o:') === 0 ? OLD_IMG_HOST + t.slice(2) : IMG_HOST + t; }
+function modelParse(text) {
+  const nl = text.indexOf('\n'), head = JSON.parse(nl < 0 ? text : text.slice(0, nl)), m = {};
+  if (nl >= 0) text.slice(nl + 1).split('\n').forEach(l => {
+    const tab = l.indexOf('\t'); if (tab < 0) return;
+    const ts = l.slice(tab + 1).split('|');
+    l.slice(0, tab).split(',').forEach(s => { m[s] = m[s] ? m[s].concat(ts) : ts; });
+  });
+  SW.m = m; SW.mAt = head.at || ''; SW.mN = head.imgs || 0;
+}
+function loadModelData() {
+  return idb.get('mdl').then(saved => {
+    if (saved && !SW.mVer) { try { modelParse(saved.text); SW.mVer = saved.ver; } catch (e) {} }
+    return call('hubModelData', [pin(), SW.mVer], 120000).then(r => {
+      if (r.err || r.none || r.same) return;
+      modelParse(r.text); SW.mVer = r.ver; idb.set('mdl', {ver: r.ver, text: r.text}).catch(() => {});
+    });
+  }).catch(() => {});
+}
+/** 이 SPEC 의 교체 대상: 이미지 서버에서 찾은 것 먼저, 이어서 ERP 상세에 적힌 것(겹치면 한 번만) */
+function swapCands(spec) {
+  const out = (SW.by[spec] || []).slice(), seen = {};
+  out.forEach(x => seen[x.path] = 1);
+  (SW.m[spec] || []).forEach(t => {
+    const h = t.lastIndexOf('#'), path = h < 0 ? t : t.slice(0, h), share = h < 0 ? 1 : Number(t.slice(h + 1)) || 1;
+    if (seen[path]) { const x = out.filter(y => y.path === path)[0]; if (x && share > (x.share || 1)) x.share = share; return; }
+    seen[path] = 1; out.push({path: path, size: 0, at: '', share: share, erp: true});
+  });
+  return out;
+}
+function swapHas(spec) { return !!(SW.by[spec] || SW.m[spec]); }
 function loadSwapList() {
   $('swapInfo').textContent = '교체할 수 있는 상세 목록 받는 중…';
-  return call('hubSwapList', [pin()]).then(r => {
+  return Promise.all([call('hubSwapList', [pin()]), loadModelData()]).then(a => {
+    const r = a[0];
     if (r.err) { $('swapInfo').textContent = r.err; return; }
     SW.rows = r.rows; SW.by = {};
     r.rows.forEach(x => (SW.by[x[0]] = SW.by[x[0]] || []).push({path: x[1], size: Number(x[2]) || 0, at: x[3]}));
     Object.keys(SW.by).forEach(k => SW.by[k].sort((a, b) => a.path < b.path ? 1 : -1));
-    $('swapInfo').textContent = r.rows.length ? '교체할 수 있는 상세 ' + r.rows.length + '개(제품 ' + Object.keys(SW.by).length + '개) · 이미지 서버 ' + (r.at || '시각 기록 없음') + ' 기준. 2026년 6월 이후 이 사이트·작업 PC로 올린 상세만 됩니다.'
+    $('swapInfo').textContent = SW.mN ? '교체할 수 있는 상세 그림 약 ' + SW.mN.toLocaleString() + '개(ERP 상세 ' + (SW.mAt || '시각 기록 없음') + ' 기준 + 이 사이트로 올린 ' + r.rows.length + '개). 그 뒤 ERP 에서 상세를 바꾼 상품은 예전 그림이 보일 수 있습니다.'
+      : r.rows.length ? '교체할 수 있는 상세 ' + r.rows.length + '개(제품 ' + Object.keys(SW.by).length + '개) · 이미지 서버 ' + (r.at || '시각 기록 없음') + ' 기준. 2026년 6월 이후 이 사이트·작업 PC로 올린 상세만 됩니다.'
       : '교체할 수 있는 상세 목록이 아직 없습니다. 작업 PC가 켜지면 채워집니다.';
     if ($('sq').value.trim()) renderSwapHits();
   }).catch(e => { $('swapInfo').textContent = '목록을 받지 못했습니다. (' + e.message + ')'; });
@@ -1166,12 +1201,12 @@ function renderSwapHits() {
   const box = $('sHits'), raw = $('sq').value; box.textContent = '';
   if (!P) { $('sFindMsg').textContent = '제품 목록을 아직 받지 못했습니다. 홈에서 "목록 다시 받기"를 눌러 주세요.'; return; }
   let hit = findProducts(raw);
-  const can = hit.filter(i => SW.by[P.S[i]]), rest = hit.filter(i => !SW.by[P.S[i]]);
+  const can = hit.filter(i => swapHas(P.S[i])), rest = hit.filter(i => !swapHas(P.S[i]));
   hit = can.concat(rest);
   $('sFindMsg').textContent = raw.trim().length < 2 ? '' : hit.length ? (hit.length > 40 ? hit.length + '개 중 40개만 보입니다. 더 자세히 적어 주세요.' : '') : '찾는 제품이 없습니다.';
   hit.slice(0, 40).forEach(i => {
     const d = el('div', 'hit'); d.appendChild(el('b', '', P.N[i]));
-    if (SW.by[P.S[i]]) d.appendChild(el('span', 'can', '교체 가능'));
+    if (swapHas(P.S[i])) d.appendChild(el('span', 'can', '교체 가능'));
     d.appendChild(el('code', '', P.S[i]));
     d.onclick = () => swapPick({spec: P.S[i], name: P.N[i]}); box.appendChild(d);
   });
@@ -1183,13 +1218,14 @@ function swapPick(p) {
   $('sCandCard').classList.toggle('hide', !p); $('sFileCard').classList.add('hide');
   if (!p) return;
   $('sPickName').textContent = p.name; $('sPickSpec').textContent = 'SPEC ' + p.spec;
-  const c = SW.by[p.spec] || [];
-  if (!c.length) { box.appendChild(el('p', 'note', '이 제품 번호(SPEC)로 올라간 상세를 찾지 못했습니다. 옵션이 여러 개인 상품은 대표 옵션 번호로 올라가 있으니 같은 상품의 다른 옵션으로 찾아보세요("교체 가능" 표시가 붙은 것). 그래도 없으면 예전 방식으로 올린 상세라 여기서는 못 바꿉니다. 팀장에게 알려 주세요.')); return; }
+  const c = swapCands(p.spec);
+  if (!c.length) { box.appendChild(el('p', 'note', '이 제품의 상세 그림을 찾지 못했습니다. 쇼핑몰에 올라가지 않은 제품이거나, 상세가 우리 이미지 서버가 아닌 곳의 그림(공급사 주소 등)이거나, 방금 등록한 상품일 수 있습니다. 같은 상품의 다른 옵션으로도 찾아보세요("교체 가능" 표시가 붙은 것). 그래도 없으면 팀장에게 알려 주세요.')); return; }
   c.forEach(x => {
-    const d = el('div', 'cand'), th = el('div', 'thumb'), im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = IMG_HOST + x.path + '?t=' + encodeURIComponent(x.at || '');
-    th.appendChild(im); th.onclick = ev => { ev.stopPropagation(); window.open(IMG_HOST + x.path, '_blank'); }; d.appendChild(th);
+    const d = el('div', 'cand'), th = el('div', 'thumb'), im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = imgUrl(x.path) + (x.at ? '?t=' + encodeURIComponent(x.at) : '');
+    th.appendChild(im); th.onclick = ev => { ev.stopPropagation(); window.open(imgUrl(x.path), '_blank'); }; d.appendChild(th);
     const t = el('div', 't'); t.appendChild(el('b', '', x.path.split('/').pop())); t.appendChild(el('br'));
-    t.appendChild(document.createTextNode((x.size / 1048576).toFixed(2) + 'MB · 올린 때 ' + (x.at || '기록 없음')));
+    t.appendChild(document.createTextNode(x.size ? (x.size / 1048576).toFixed(2) + 'MB · 올린 때 ' + (x.at || '기록 없음') : 'ERP 상세에 적힌 그림' + (x.path.indexOf('o:') === 0 ? ' · 예전 서버' : '')));
+    if ((x.share || 1) > 1) { const w = el('div', '', '상품 ' + x.share + '개가 이 그림을 같이 씁니다. 바꾸면 모두 바뀝니다.'); w.style.cssText = 'margin-top:6px;padding:6px 8px;border-radius:8px;background:#fde8e8;color:#8f1515;font-size:13px;word-break:keep-all'; t.appendChild(w); }
     const b = el('button', 'sub small', '이 그림을 바꾸기'); b.style.marginTop = '8px'; b.style.display = 'block';
     b.onclick = () => { SW.target = x; [...box.children].forEach(n => n.classList.toggle('on', n === d)); swapFile(null); $('sFileCard').classList.remove('hide');
       const ext = x.path.split('.').pop().toLowerCase().replace('jpeg', 'jpg'); $('sFileNote').textContent = '지금 파일이 ' + ext + ' 라서 새 그림도 ' + ext + ' 여야 합니다. 한 개 20MB까지.'; $('sFileCard').scrollIntoView({behavior: 'smooth'}); };
@@ -1215,7 +1251,7 @@ function swapReady() { if ($('sSend')) $('sSend').disabled = !(SW.pick && SW.tar
 async function swapSend() {
   if (sending || !(SW.pick && SW.target && SW.file)) return;
   const name = SW.target.path.split('/').pop();
-  if (!confirm('정말 덮어쓸까요?\n\n제품: ' + SW.pick.name + '\n바뀌는 파일: ' + name + '\n\n덮어쓰면 쇼핑몰 상세가 바로 새 그림으로 바뀝니다.\n' + who() + ' 님 이름으로 기록에 남습니다.')) return;
+  if (!confirm('정말 덮어쓸까요?\n\n제품: ' + SW.pick.name + '\n바뀌는 파일: ' + name + ((SW.target.share || 1) > 1 ? '\n\n※ 상품 ' + SW.target.share + '개가 이 그림을 같이 씁니다. 그 상품들의 상세도 모두 바뀝니다.' : '') + '\n\n덮어쓰면 쇼핑몰 상세가 바로 새 그림으로 바뀝니다.\n' + who() + ' 님 이름으로 기록에 남습니다.')) return;
   const job = {kind: 'swap', target: SW.target.path, files: [{blob: SW.file.blob, ext: SW.file.ext, parts: SW.file.parts}], spec: SW.pick.spec, name: SW.pick.name, who: who(), memo: $('sMemo').value.trim(), n: 0, photos: [], id: '', sent: {}, made: Date.now()};
   await idb.set('out', job);
   pushOut(job);
