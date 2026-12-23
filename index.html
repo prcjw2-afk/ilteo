@@ -123,6 +123,43 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 .can{font-size:11px;font-weight:700;background:#fde4d3;color:#9a3412;border-radius:99px;padding:3px 7px;white-space:nowrap}
 .lg{padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
 .lg b{font-weight:700}.lg small{color:var(--sub);display:block}
+
+/* 카테고리 변경 */
+.tile .pic.g3{background:linear-gradient(135deg,#1f7a5a,#58b08f);display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px}
+.chit{padding:9px 2px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.chit img,.chit .noimg{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#eee;flex:none}
+.chit .t{flex:1;min-width:0}.chit .t b{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
+.chit .t small{color:var(--sub);font-size:12.5px}
+.chit .ck{width:24px;height:24px;border-radius:7px;border:1.5px solid #b9b29f;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px}
+.chit.on .ck{background:var(--accent);border-color:var(--accent)}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 7px;margin-left:4px;background:#e9e5d8;color:#555}
+.badge.off{background:#fde4d3;color:#9a3412}
+.mall{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 12px;margin-top:10px}
+.mhead{margin:4px 2px 10px}.mhead small{display:block;color:var(--sub);font-size:11.5px;font-weight:700}
+.mhead b{font-size:19px}.mhead b i{font-style:normal;color:#c2552d}
+.ctiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:420px){.ctiles{gap:6px}}
+.ctile{background:none;padding:0;width:100%;min-width:0;color:var(--ink);text-align:left;border-radius:10px;font-weight:700;position:relative}
+.ctile .ph{display:block;aspect-ratio:1;border-radius:10px;background:#dfe6ee center/cover no-repeat}
+.ctile small{display:block;color:#c2552d;font-size:10.5px;margin-top:5px;font-weight:700}
+.ctile span{display:block;font-size:12px;line-height:1.25;word-break:break-all;letter-spacing:-.3px}
+.ctile.sel .ph{outline:3px solid var(--accent);outline-offset:1px}
+.ctile.none .ph{filter:grayscale(.9);opacity:.55}
+.ctile .cnt,.pill .cnt{position:absolute;top:-5px;right:-4px;background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:2px 6px;font-weight:800}
+.ctile .cnt.chg,.pill .cnt.chg{background:var(--warn)}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{position:relative;background:#f3f1ea;color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 12px;font-size:13.5px;font-weight:600}
+.pill.sel{border-color:var(--accent);background:#eaf5ef}
+.csub{background:#f7f5ee;border:1.5px solid var(--accent);border-radius:12px;padding:12px;margin:12px 0 4px}
+.csub h4{margin:0 0 4px;font-size:15px}
+.leaf{display:flex;align-items:center;gap:10px;width:100%;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:7px;text-align:left;font-weight:600;font-size:14.5px}
+.leaf .st{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:700;white-space:nowrap}
+.leaf.in{border-color:#9ccdb8;background:#f1faf5}.leaf.in .st{color:var(--accent)}
+.leaf.add{border-color:var(--accent);background:#dff3e9}.leaf.add .st{color:var(--accent)}
+.leaf.del{border-color:var(--warn);background:#fdeee4}.leaf.del .st{color:var(--warn)}
+.csum li{margin:4px 0;font-size:14px;line-height:1.45}.csum .a{color:var(--accent);font-weight:700}.csum .d{color:var(--warn);font-weight:700}
+.creq{padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.creq b{display:block;font-size:14.5px}.creq .s{font-weight:800}.creq .s.w{color:#a16207}.creq .s.ok{color:var(--accent)}.creq .s.bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -151,6 +188,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
     <div class="tiles">
       <button class="tile" id="goDetail"><div class="pic" style="background-image:url(tile-detail.jpg)"></div><span>신규 제품 올리기</span><small>찍고, 누끼 확인하고, 제작 요청</small></button>
       <button class="tile" id="goSwap"><div class="pic g1">↻</div><span>기존 상세 교체</span><small>올라가 있는 상세를 새 그림으로 덮어쓰기</small></button>
+      <button class="tile" id="goCate"><div class="pic g3">▦</div><span>카테고리 변경</span><small>쇼핑몰 분류·시즌 타일에 제품 넣고 빼기</small></button>
       <button class="tile" id="goLog"><div class="pic g2">☰</div><span>작업 기록</span><small>누가 · 언제 · 무엇을</small></button>
       <a class="tile" href="https://prcjw2-afk.github.io/tteokbap-map/"><div class="pic" style="background-image:url(tile-bait.jpg)"></div><span>이세계 떡밥창고</span><small>떡밥 위치 찾기·챙기기</small></a>
     </div>
@@ -247,6 +285,40 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
     </div>
   </section>
 
+  <!-- 카테고리 변경 -->
+  <section id="cate" class="hide">
+    <div class="card pending hide" id="cWarn"></div>
+    <div class="card">
+      <h3>① 제품 찾기</h3>
+      <div id="cPicks"></div>
+      <div class="row"><input id="cq" placeholder="쇼핑몰 상품명·모델명, 바코드, SPEC" enterkeyhint="search"><button class="sub small" id="cScan" style="white-space:nowrap">▦ 바코드</button></div>
+      <p class="note" id="cFindMsg"></p>
+      <div id="cHits"></div>
+      <p class="note" id="cInfo"></p>
+    </div>
+    <div class="card hide" id="cMallCard">
+      <h3>② 넣을 곳 고르기</h3>
+      <p class="note">쇼핑몰 첫 화면과 같은 모양입니다. 타일이나 어종을 누르고, 그 아래에서 넣을 칸을 누르세요. 한 제품을 여러 곳에 넣을 수 있고, 원래 분류는 그대로 남습니다.</p>
+      <div class="mall">
+        <div class="mhead"><small id="cSeason">In Season</small><b><i>지금 시즌</i> 낚시</b></div>
+        <div class="ctiles" id="cTiles"></div>
+        <div id="cSubA"></div>
+        <div id="cTree"></div>
+      </div>
+    </div>
+    <div class="card hide" id="cSumCard">
+      <h3>③ 바꿀 내용 확인</h3>
+      <ul class="csum" id="cSum" style="padding-left:18px;margin:6px 0"></ul>
+      <button id="cSend" style="width:100%;margin-top:8px">이대로 쇼핑몰에 반영</button>
+      <button class="sub small" id="cClear" style="width:100%;margin-top:8px">고른 것 모두 취소</button>
+      <p class="note">누르면 작업 PC 가 쇼핑몰에 바로 넣고 뺍니다(PC 가 켜져 있을 때, 보통 1분 안). 누가 언제 무엇을 바꿨는지 기록에 남습니다.</p>
+    </div>
+    <div class="card">
+      <h3>요청 현황</h3>
+      <div id="cReqs"></div>
+    </div>
+  </section>
+
   <!-- 작업 기록 -->
   <section id="log" class="hide">
     <div class="card">
@@ -269,7 +341,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 
 <script>
 'use strict';
-const BUILD = '261222133625';
+const BUILD = '261223163055';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -306,16 +378,17 @@ const idb = (() => {
 
 /* ── 화면 전환 ── */
 function show(name) {
-  ['login', 'home', 'detail', 'swap', 'log'].forEach(s => $(s).classList.toggle('hide', s !== name));
+  ['login', 'home', 'detail', 'swap', 'log', 'cate'].forEach(s => $(s).classList.toggle('hide', s !== name));
   $('bar').classList.toggle('hide', name === 'login');
-  $('back').classList.toggle('hide', ['detail', 'swap', 'log'].indexOf(name) < 0);
-  $('barTitle').textContent = {detail: '신규 제품 올리기', swap: '기존 상세 교체', log: '작업 기록'}[name] || '다솔낚시분당 일터';
+  $('back').classList.toggle('hide', ['detail', 'swap', 'log', 'cate'].indexOf(name) < 0);
+  $('barTitle').textContent = {detail: '신규 제품 올리기', swap: '기존 상세 교체', log: '작업 기록', cate: '카테고리 변경'}[name] || '다솔낚시분당 일터';
   window.scrollTo(0, 0);
   if (name !== 'login') LS.set('screen', name);
   clearInterval(timer); timer = null;
   if (name === 'home') { refreshHome(); timer = setInterval(refreshHome, 30000); }
   if (name === 'swap') { renderPending(); loadSwapList(); timer = setInterval(pingPc, 20000); }
   if (name === 'log') loadLog();
+  if (name === 'cate') { cateOpen(); timer = setInterval(cateReqs, 8000); }
   if (name === 'detail') { renderPending(); if (!$('paneList').classList.contains('hide')) loadJobs(); timer = setInterval(() => { if (!$('paneList').classList.contains('hide')) loadJobs(); else pingPc(); }, 20000); }
 }
 function setPc(pc) {
@@ -468,6 +541,7 @@ function onBarcode(text) {
   const now = Date.now();
   if (text === lastScan && now - lastAt < 2500) return;
   lastScan = text; lastAt = now;
+  if (!$('cate').classList.contains('hide')) { if (navigator.vibrate) navigator.vibrate(80); closeScan(); $('cq').value = text; cateHits(); return; }
   const hit = findProducts(text).filter(i => P.S[i] === text.padStart(6, '0') || P.B[i].split(',').some(b => unz(b) === unz(text)));
   if (navigator.vibrate) navigator.vibrate(80);
   if (hit.length === 1) { closeScan(); addPick({spec: P.S[hit[0]], name: P.N[hit[0]]}); toast('찾았습니다: ' + P.N[hit[0]]); }
@@ -1169,6 +1243,197 @@ function renderLog() {
   });
 }
 
+/* ── 카테고리 변경: 쇼핑몰(메이크샵) 가상분류에 제품 넣기·빼기 ──
+   자료(몰 상품·분류·타일)는 작업 PC 가 서버에 올려 둔 것을 한 번 받아 기기에 저장하고, 찾기는 기기 안에서 바로 합니다. */
+const MALL = 'https://www.dasolnaksi.com';
+const CT = {ver: '', at: '', tree: [], tiles: [], U: [], N: [], I: [], PR: [], D: [], M: [], Z: null, by: {}, leaf: {}, picks: [], want: {}, open: '', reqs: [], busy: false, waitN: -1};
+function cateParse(text) {
+  const nl = text.indexOf('\n'), head = JSON.parse(nl < 0 ? text : text.slice(0, nl)), rows = nl < 0 ? [] : text.slice(nl + 1).split('\n');
+  CT.at = head.at; CT.tree = head.tree || []; CT.tiles = head.tiles || [];
+  CT.U = []; CT.N = []; CT.I = []; CT.PR = []; CT.D = []; CT.M = []; CT.Z = null; CT.by = {}; CT.leaf = {};
+  rows.forEach(r => { const c = r.split('\t'); if (!c[0]) return; CT.by[c[0]] = CT.U.length; CT.U.push(c[0]); CT.N.push(c[1] || ''); CT.I.push(c[2] || ''); CT.PR.push(c[3] || ''); CT.D.push(c[4] || ''); CT.M.push(c[5] ? c[5].split(',') : []); });
+  CT.tree.forEach(x => x.m.forEach(m => { if (m.s.length) m.s.forEach(v => CT.leaf[x.c + m.c + v.c] = x.n + ' > ' + m.n + ' > ' + v.n); else CT.leaf[x.c + m.c] = x.n + ' > ' + m.n; }));
+}
+function cateLoad() {
+  return idb.get('cat').then(saved => {
+    if (saved && !CT.ver) { try { cateParse(saved.text); CT.ver = saved.ver; } catch (e) {} }
+    return call('hubCatData', [pin(), CT.ver], 120000).then(r => {
+      if (r.pc) setPc(r.pc);
+      cateWarn(r.note || '');
+      if (r.err) { $('cInfo').textContent = r.err; return; }
+      if (!r.same) { cateParse(r.text); CT.ver = r.ver; idb.set('cat', {ver: r.ver, text: r.text}); }
+      $('cInfo').textContent = '쇼핑몰 상품 ' + CT.U.length.toLocaleString() + '개 · ' + (CT.at || '') + ' 기준(작업 PC 가 하루 몇 번 새로 읽습니다)';
+    });
+  }).catch(e => { $('cInfo').textContent = (CT.U.length ? '저장된 자료로 보여 줍니다. ' : '자료를 받지 못했습니다. ') + '(' + e.message + ')'; });
+}
+function cateWarn(note) {
+  const w = $('cWarn'); w.textContent = '';
+  const off = PC && !PC.on;
+  w.classList.toggle('hide', !note && !off);
+  if (note) w.appendChild(el('b', '', note));
+  else if (off) w.appendChild(el('span', '', '지금 작업 PC 가 꺼져 있습니다. 요청은 접수되고, PC 가 켜지면 반영됩니다.'));
+}
+function cateOpen() { cateRender(); cateLoad().then(() => { cateRender(); if ($('cq').value.trim()) cateHits(); }); cateReqs(); }
+function cateTokens(raw) { return String(raw).split(/\s+/).map(nz).filter(w => w.length >= 2); }
+function cateRank(names) {   // ERP 품명과 낱말이 많이 겹치는 몰 상품
+  const sc = {};
+  names.forEach(nm => { const tk = cateTokens(nm); if (!tk.length) return; const need = Math.max(2, Math.ceil(tk.length * .4));
+    for (let i = 0; i < CT.Z.length; i++) { let k = 0; for (const w of tk) if (CT.Z[i].indexOf(w) >= 0) k++; if (k >= Math.min(need, tk.length)) sc[i] = Math.max(sc[i] || 0, k / tk.length); } });
+  return Object.keys(sc).map(Number).sort((a, b) => sc[b] - sc[a]).slice(0, 15);
+}
+function cateFind(raw) {
+  raw = String(raw).trim();
+  if (!CT.Z) CT.Z = CT.N.map(nz);
+  if (/^\d{4,12}$/.test(raw) && CT.by[raw] != null) return {hit: [CT.by[raw]], how: ''};
+  if (/^\S{4,}$/.test(raw) && /\d/.test(raw) && P) {   // 바코드·SPEC → ERP 품명 → 몰에서 비슷한 상품
+    const e = findProducts(raw).filter(i => P.S[i] === raw.padStart(6, '0') || (P.B[i] && P.B[i].split(',').some(b => unz(b) === unz(raw))));
+    if (e.length) return {hit: cateRank(e.slice(0, 5).map(i => P.N[i])), how: 'ERP 제품 "' + P.N[e[0]] + '"' + (e.length > 1 ? ' 외 ' + (e.length - 1) + '개' : '') + ' 와 이름이 비슷한 쇼핑몰 상품입니다. 맞는 것을 골라 주세요.'};
+  }
+  const words = raw.split(/\s+/).map(nz).filter(w => w);
+  if (words.join('').length < 2) return {hit: [], how: ''};
+  const out = [];
+  for (let i = 0; i < CT.Z.length; i++) { let ok = true; for (const w of words) if (CT.Z[i].indexOf(w) < 0) { ok = false; break; } if (ok) out.push(i); }
+  if (out.length) { out.sort((a, b) => (CT.D[a] === 'N') - (CT.D[b] === 'N') || CT.N[a].length - CT.N[b].length); return {hit: out, how: ''}; }
+  const near = words.length > 1 ? cateRank([raw]) : [];
+  return {hit: near, how: near.length ? '낱말이 모두 들어간 상품은 없어, 비슷한 상품을 보여 줍니다.' : ''};
+}
+function cateRow(i, on, tap) {
+  const d = el('div', 'chit' + (on ? ' on' : ''));
+  d.appendChild(el('span', 'ck', on ? '✓' : ''));
+  if (CT.I[i]) { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = MALL + CT.I[i]; im.onerror = () => { im.style.visibility = 'hidden'; }; d.appendChild(im); } else d.appendChild(el('span', 'noimg'));
+  const t = el('div', 't'); t.appendChild(el('b', '', CT.N[i]));
+  const sm = el('small', '', (CT.PR[i] ? CT.PR[i] + '원' : '') + ' · 상품번호 ' + CT.U[i]);
+  if (CT.D[i] === 'N') sm.appendChild(el('span', 'badge off', '미진열'));
+  if (CT.M[i].length) sm.appendChild(el('span', 'badge', '어종·시즌 분류 ' + CT.M[i].length + '곳'));
+  t.appendChild(sm); d.appendChild(t); d.onclick = tap; return d;
+}
+function cateHits() {
+  const box = $('cHits'), raw = $('cq').value; box.textContent = '';
+  if (!CT.U.length) { $('cFindMsg').textContent = raw.trim() ? '쇼핑몰 상품 자료를 아직 받지 못했습니다.' : ''; return; }
+  const r = cateFind(raw), hit = r.hit;
+  $('cFindMsg').textContent = raw.trim().length < 2 ? '' : hit.length ? (r.how || (hit.length > 40 ? hit.length + '개 중 40개만 보입니다. 더 자세히 적어 주세요.' : '')) : '쇼핑몰에서 찾지 못했습니다. 상품명에 들어 있는 낱말이나 모델명으로 다시 찾아보세요. (오늘 올린 상품은 자료에 아직 없을 수 있습니다.)';
+  hit.slice(0, 40).forEach(i => { const on = CT.picks.indexOf(i) >= 0; box.appendChild(cateRow(i, on, () => { catePick(i); })); });
+}
+function catePick(i) {
+  const at = CT.picks.indexOf(i);
+  if (at >= 0) CT.picks.splice(at, 1); else { if (CT.picks.length >= 30) { toast('한 번에 30개까지 고를 수 있습니다.'); return; } CT.picks.push(i); }
+  if (CT.picks.length === 1 && at < 0) { $('cq').value = ''; $('cHits').textContent = ''; $('cFindMsg').textContent = ''; }
+  else cateHits();
+  cateRender();
+}
+const cateIn = code => CT.picks.filter(i => CT.M[i].indexOf(code) >= 0).length;
+function cateTap(code) {
+  const n = CT.picks.length, has = cateIn(code), w = CT.want[code];
+  if (!w) CT.want[code] = has < n ? 'add' : 'del';
+  else if (w === 'add' && has > 0) CT.want[code] = 'del';
+  else delete CT.want[code];
+  cateRender();
+}
+function cateBadge(prefix) {   // 이 묶음(타일·어종) 아래: 들어 있는 칸 수, 바꿀 칸 수
+  let has = 0, chg = 0;
+  Object.keys(CT.leaf).forEach(c => { if (c.indexOf(prefix) !== 0) return; if (cateIn(c)) has++; if (CT.want[c]) chg++; });
+  return {has, chg};
+}
+function cateMark(node, prefix) {
+  const b = cateBadge(prefix);
+  if (b.chg) node.appendChild(el('i', 'cnt chg', '바꿈 ' + b.chg)); else if (b.has) node.appendChild(el('i', 'cnt', '✓' + b.has));
+}
+function cateSub() {
+  const box = el('div', 'csub'), code = CT.open, x = CT.tree.filter(t => t.c === code.slice(0, 3))[0], m = x && x.m.filter(v => v.c === code.slice(3, 6))[0];
+  if (!m) return null;
+  const tile = CT.tiles.filter(t => t.code === code)[0];
+  box.appendChild(el('h4', '', (tile ? tile.n + ' · ' : '') + x.n + ' > ' + m.n));
+  box.appendChild(el('p', 'note', CT.picks.length > 1 ? '고른 ' + CT.picks.length + '개 제품에 함께 적용됩니다. 누를 때마다 넣기 → 빼기 → 취소로 바뀝니다.' : '누르면 넣기(들어 있는 칸은 빼기)로 표시됩니다. 한 번 더 누르면 취소됩니다.'));
+  const list = m.s.length ? m.s.map(v => [code + v.c, v.n]) : [[code, m.n + ' (이 분류에 바로)']];
+  list.forEach(([c, nm]) => {
+    const has = cateIn(c), n = CT.picks.length, w = CT.want[c];
+    const b = el('button', 'leaf' + (w ? ' ' + w : has ? ' in' : ''));
+    b.appendChild(el('span', '', nm));
+    b.appendChild(el('span', 'st', w === 'add' ? '＋ 넣기' : w === 'del' ? '－ 빼기' : has ? (n > 1 ? '✓ ' + has + '/' + n + '개 들어 있음' : '✓ 들어 있음') : ''));
+    b.onclick = () => cateTap(c); box.appendChild(b);
+  });
+  return box;
+}
+function cateRender() {
+  const pk = $('cPicks'); pk.textContent = '';
+  CT.picks.forEach(i => { const d = el('div', 'picked'); d.style.marginBottom = '8px';
+    const b = el('b', '', CT.N[i]); const sm = el('small', 'note', CT.M[i].length ? '지금 들어 있는 곳: ' + CT.M[i].map(c => CT.leaf[c] || c).join(' / ') : '어종·시즌 분류에 아직 없음'); sm.style.display = 'block'; sm.style.fontWeight = '400'; b.appendChild(sm);
+    d.appendChild(b); const x = el('button', 'sub small', '선택 취소'); x.style.whiteSpace = 'nowrap'; x.onclick = () => catePick(i); d.appendChild(x); pk.appendChild(d); });
+  $('cq').placeholder = CT.picks.length ? '제품 더 담기(상품명·모델명, 바코드, SPEC)' : '쇼핑몰 상품명·모델명, 바코드, SPEC';
+  const show = CT.picks.length > 0 && CT.tree.length > 0;
+  $('cMallCard').classList.toggle('hide', !show);
+  if (!CT.picks.length) { CT.want = {}; CT.open = ''; }
+  const tiles = $('cTiles'), sa = $('cSubA'), tr = $('cTree'); tiles.textContent = ''; sa.textContent = ''; tr.textContent = '';
+  if (show) {
+    $('cSeason').textContent = 'In Season · ' + (new Date().getMonth() + 1) + '월';
+    const tileCodes = CT.tiles.map(t => t.code);
+    CT.tiles.forEach(t => {
+      const b = el('button', 'ctile' + (t.code ? '' : ' none') + (t.code && CT.open === t.code ? ' sel' : ''));
+      const ph = el('span', 'ph'); ph.style.backgroundImage = 'url(' + t.img + ')'; b.appendChild(ph);
+      b.appendChild(el('small', '', t.t)); b.appendChild(el('span', '', t.n));
+      if (t.code) cateMark(b, t.code);
+      b.onclick = () => { if (!t.code) { alert('"' + t.n + '" 타일은 쇼핑몰에서 아직 분류가 아니라 검색 결과로 연결되어 있습니다.\n분류로 바꾼 뒤에 여기서 넣을 수 있습니다. 팀장에게 알려 주세요.'); return; } CT.open = CT.open === t.code ? '' : t.code; cateRender(); };
+      tiles.appendChild(b);
+    });
+    if (CT.open && tileCodes.indexOf(CT.open) >= 0) { const sb = cateSub(); if (sb) sa.appendChild(sb); }
+    CT.tree.forEach((x, xi) => {
+      const head = el('div', 'mhead'); head.style.marginTop = '18px'; head.appendChild(el('b', '', x.n));
+      const wrap = xi < 1 ? tr : (() => { const dt = document.createElement('details'); const sm = document.createElement('summary'); sm.textContent = x.n; sm.style.cssText = 'margin-top:16px;font-weight:700;font-size:15px;padding:6px 2px'; dt.appendChild(sm); if (CT.open.slice(0, 3) === x.c || cateBadge(x.c).chg) dt.open = true; tr.appendChild(dt); return dt; })();
+      if (xi < 1) wrap.appendChild(head);
+      const pills = el('div', 'pills');
+      x.m.forEach(m => { const code = x.c + m.c, b = el('button', 'pill' + (CT.open === code ? ' sel' : ''), m.n); cateMark(b, code); b.onclick = () => { CT.open = CT.open === code ? '' : code; cateRender(); }; pills.appendChild(b); });
+      wrap.appendChild(pills);
+      if (CT.open && CT.open.slice(0, 3) === x.c && tileCodes.indexOf(CT.open) < 0) { const sb = cateSub(); if (sb) wrap.appendChild(sb); }
+    });
+  }
+  const items = cateItems(), sum = $('cSum'); sum.textContent = '';
+  $('cSumCard').classList.toggle('hide', !items.length);
+  items.forEach(it => { const li = el('li'); li.appendChild(el('b', '', it.name));
+    it.add.forEach(c => { li.appendChild(el('br')); li.appendChild(el('span', 'a', '＋ 넣기 ')); li.appendChild(document.createTextNode(CT.leaf[c])); });
+    it.del.forEach(c => { li.appendChild(el('br')); li.appendChild(el('span', 'd', '－ 빼기 ')); li.appendChild(document.createTextNode(CT.leaf[c])); });
+    sum.appendChild(li); });
+  $('cSend').disabled = CT.busy;
+}
+function cateItems() {
+  const out = [];
+  CT.picks.forEach(i => { const add = [], del = [];
+    Object.keys(CT.want).forEach(c => { const has = CT.M[i].indexOf(c) >= 0; if (CT.want[c] === 'add' && !has) add.push(c); if (CT.want[c] === 'del' && has) del.push(c); });
+    if (add.length || del.length) out.push({uid: CT.U[i], name: CT.N[i], add, del}); });
+  return out;
+}
+function cateSend() {
+  const items = cateItems();
+  if (!items.length || CT.busy) return;
+  const na = items.reduce((a, x) => a + x.add.length, 0), nd = items.reduce((a, x) => a + x.del.length, 0);
+  if (!confirm('쇼핑몰에 반영할까요?\n\n제품 ' + items.length + '개 · 넣기 ' + na + '곳' + (nd ? ' · 빼기 ' + nd + '곳' : '') + '\n\n' + who() + ' 님 이름으로 기록에 남습니다.')) return;
+  CT.busy = true; $('cSend').disabled = true; $('cSend').textContent = '보내는 중…';
+  call('hubCatReq', [pin(), who(), items]).then(r => {
+    CT.busy = false; $('cSend').textContent = '이대로 쇼핑몰에 반영';
+    if (r.err) { alert(r.err); cateRender(); return; }
+    toast(r.pc && r.pc.on ? '접수했습니다. 작업 PC 가 곧 반영합니다.' : '접수했습니다. 작업 PC 가 꺼져 있어 켜지면 반영됩니다.', 4000);
+    CT.want = {}; CT.picks = []; CT.open = ''; cateRender(); cateReqs(); $('cReqs').scrollIntoView({behavior: 'smooth'});
+  }).catch(e => { CT.busy = false; $('cSend').textContent = '이대로 쇼핑몰에 반영'; cateRender(); alert('연결하지 못했습니다. 접수되지 않았습니다. 다시 눌러 주세요. (' + e.message + ')'); });
+}
+function cateReqs() {
+  return call('hubCatList', [pin(), 30]).then(r => {
+    if (r.err) return;
+    if (r.pc) setPc(r.pc);
+    CT.reqs = r.rows;
+    const wait = r.rows.filter(x => x[7] === '대기').length;
+    if (CT.waitN > 0 && wait < CT.waitN) cateLoad().then(() => { cateRender(); });   // 반영이 끝난 요청이 생김 → 자료 새로 받기
+    else if (!$('cWarn').classList.contains('hide') || wait) call('hubCatData', [pin(), CT.ver || 'x']).then(d => { if (d.pc) setPc(d.pc); cateWarn(wait || !PC || !PC.on ? (d.note || '') : (d.note || '')); if (!d.err && !d.same && d.text) { cateParse(d.text); CT.ver = d.ver; idb.set('cat', {ver: d.ver, text: d.text}); cateRender(); } }).catch(() => {});
+    CT.waitN = wait;
+    const box = $('cReqs'); box.textContent = '';
+    if (!r.rows.length) box.appendChild(el('p', 'note', '아직 요청이 없습니다.'));
+    r.rows.forEach(x => { const d = el('div', 'creq'); d.appendChild(el('b', '', x[4]));
+      const s = el('span', 's ' + (x[7] === '완료' ? 'ok' : x[7] === '실패' ? 'bad' : 'w'), x[7] === '대기' ? '반영 기다리는 중' : x[7]); d.appendChild(s);
+      d.appendChild(document.createTextNode(' · ' + x[2] + ' · ' + String(x[1]).slice(5, 16)));
+      const what = (x[5] ? x[5].split(',').map(c => '＋ ' + (CT.leaf[c] || c)) : []).concat(x[6] ? x[6].split(',').map(c => '－ ' + (CT.leaf[c] || c)) : []);
+      d.appendChild(el('br')); d.appendChild(document.createTextNode(x[7] === '대기' ? what.join(' / ') : (x[8] || what.join(' / '))));
+      box.appendChild(d); });
+  }).catch(() => {});
+}
+
 /* ── 홈 ── */
 function refreshHome() {
   renderPending();
@@ -1190,6 +1455,10 @@ $('logout').onclick = e => { e.preventDefault(); LS.set('pin', ''); $('pin').val
 $('goDetail').onclick = () => { show('detail'); renderShots(); renderDetailFiles(); };
 $('goSwap').onclick = () => show('swap');
 $('goLog').onclick = () => show('log');
+$('goCate').onclick = () => show('cate');
+let cqT = null; $('cq').oninput = () => { clearTimeout(cqT); cqT = setTimeout(cateHits, 150); };
+$('cScan').onclick = openScan; $('cSend').onclick = cateSend;
+$('cClear').onclick = () => { CT.want = {}; cateRender(); };
 $('useAsIs').onclick = () => $('dpick').click();
 $('dpick').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addDetailFiles(f); };
 let sqT = null; $('sq').oninput = () => { clearTimeout(sqT); sqT = setTimeout(renderSwapHits, 120); };
