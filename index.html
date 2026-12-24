@@ -254,6 +254,12 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
           <button class="sub small" id="useAsIs" style="margin-top:8px">📄 기존 상세 그대로 사용</button>
           <input type="file" id="dpick" accept="image/jpeg,image/png,image/gif" multiple class="hide">
         </div>
+        <div id="webBox" class="hide" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+          <b style="font-size:15px">사진도 완성 그림도 없나요?</b>
+          <p class="note">제조사 자료로 새 상세를 만듭니다. 아래를 고르면 작업 PC가 이 제품의 바코드·품명으로 제조사 자료를 찾아 만듭니다. 참고할 링크(제조사 제품 페이지 등)를 넣으면 그 페이지를 먼저 봅니다. 링크는 사진을 찍은 요청에도 같이 넣을 수 있습니다.</p>
+          <label style="display:flex;gap:8px;align-items:center;font-size:15px;margin-top:8px"><input type="checkbox" id="useWeb" style="width:20px;height:20px;flex:none"> 🔎 바코드로 검색하여 만들기(사진 없이)</label>
+          <textarea id="refLink" rows="2" style="margin-top:8px" placeholder="🔗 참고할 링크(선택) https://… 여러 개면 줄을 바꿔서, 3개까지"></textarea>
+        </div>
       </div>
       <div class="card">
         <h3>③ 전달할 말(선택)</h3>
@@ -355,7 +361,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 
 <script>
 'use strict';
-const BUILD = '261224102127';
+const BUILD = '261224151735';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -522,7 +528,7 @@ function ensureModel() {
 function applyMode() {
   const sw = MODE === 'swap';
   ['swapLead', 'mdlInfo', 'overLink'].forEach(k => $(k).classList.toggle('hide', !sw));
-  $('newBox').classList.toggle('hide', sw);
+  $('newBox').classList.toggle('hide', sw); $('webBox').classList.toggle('hide', !sw);
   $('findNote').textContent = sw ? '찾은 제품을 누르면 담깁니다. 한 번에 한 상품(같은 상세를 쓰는 옵션들)만 교체할 수 있습니다.' : '색상·규격이 여러 개인 제품은 옵션을 전부 눌러 담아 주세요(여러 개 선택).';
   $('asIsT').textContent = sw ? '이미 완성된 새 상세 그림이 있나요?' : '이미 괜찮은 상세페이지가 있나요?';
   $('asIsN').textContent = sw ? '제조사·공급처가 준 상세 그림이나 직접 만든 그림이 있으면 새로 만들지 않고 그 그림으로 교체합니다(이때는 사진을 찍지 않아도 됩니다). 그림 파일(jpg·png·gif)을 순서대로 골라 주세요. 최대 5개, 한 개 20MB까지.'
@@ -815,8 +821,9 @@ let WAS = '', CAM_AT = 0, draftOff = false;
 function saveDraft() {
   if (draftOff) return Promise.resolve();
   const memo = $('memo').value;
-  if (!picks.length && !shots.length && !dfiles.length && !memo.trim()) return idb.del('draft').catch(() => {});
-  return idb.set('draft', {at: Date.now(), mode: MODE, swm: SWM, picks, memo, shots: shots.map(s => ({o: s.o, m: s.m, p: s.p, cut: s.cut, w: s.w, h: s.h, spec: s.spec || ''})), dfiles: dfiles.map(d => d.blob)}).catch(() => {});
+  const link = $('refLink').value, web = $('useWeb').checked;
+  if (!picks.length && !shots.length && !dfiles.length && !memo.trim() && !link.trim() && !web) return idb.del('draft').catch(() => {});
+  return idb.set('draft', {at: Date.now(), mode: MODE, swm: SWM, picks, memo, link, web, shots: shots.map(s => ({o: s.o, m: s.m, p: s.p, cut: s.cut, w: s.w, h: s.h, spec: s.spec || ''})), dfiles: dfiles.map(d => d.blob)}).catch(() => {});
 }
 async function restoreDraft() {
   const was = WAS, camAt = CAM_AT; WAS = ''; CAM_AT = 0;
@@ -831,7 +838,7 @@ async function restoreDraft() {
       dfiles = (d.dfiles || []).filter(f => f && EXT[f.type]).map(fileRec);
       picks = Array.isArray(d.picks) ? d.picks : d.picked ? [d.picked] : [];   // picked: 예전 판에서 보관한 것
       MODE = d.mode === 'swap' ? 'swap' : 'new'; SWM = d.swm || ''; LS.set('mode', MODE);
-      $('memo').value = d.memo || '';
+      $('memo').value = d.memo || ''; $('refLink').value = d.link || ''; $('useWeb').checked = !!d.web;
     } finally { draftOff = false; }
   }
   const camLost = !c && camAt && Date.now() - camAt < 15 * 60 * 1000;   // 카메라를 연 채로 화면이 새로 열림 = 찍은 사진이 돌아오지 못함
@@ -1060,16 +1067,27 @@ function busy(t, m, s, pct, fail) {
   $('busy').classList.remove('hide'); $('busy').classList.toggle('fail', !!fail);
   $('busyT').textContent = t; $('busyM').textContent = m || ''; $('busyS').textContent = s || ''; $('busyBar').style.width = (pct || 0) + '%'; $('busyBtn').classList.add('hide');
 }
+/** 참고할 링크 칸 → 주소 목록(3개까지). 주소가 아닌 글이 있으면 알리고 null */
+function refLinks() {
+  const t = $('refLink').value.trim(); if (!t) return [];
+  const w = t.split(/\s+/), bad = w.filter(x => !/^https?:\/\/[^\s]{4,}$/i.test(x));
+  if (bad.length) { alert('참고할 링크는 https:// 로 시작하는 주소만 넣어 주세요.\n\n주소가 아닌 것: ' + bad.join(' ').slice(0, 80) + '\n\n설명은 ③ 전달할 말에 적어 주세요.'); return null; }
+  if (w.length > 3) { alert('참고할 링크는 3개까지입니다.'); return null; }
+  return w;
+}
 async function send() {
   if (sending) return;
   if (!picks.length) { toast('① 제품을 먼저 골라 주세요.'); return; }
   if (cutBusy) { toast('사진 처리가 끝난 뒤에 보내 주세요.'); return; }
-  if (!shots.length && !dfiles.length) { toast('② 사진을 한 장 이상 찍거나, 그대로 쓸 상세 그림을 넣어 주세요.'); return; }
   const sw = MODE === 'swap', mdl = curModel();
+  const links = sw ? refLinks() : [];
+  if (!links) return;
+  const web = sw && !shots.length && !dfiles.length && ($('useWeb').checked || links.length > 0);   // 사진·그림 없이: 바코드·품명 검색 / 참고 링크로 제작
+  if (!shots.length && !dfiles.length && !web) { toast(sw ? '② 사진을 찍거나, 완성 그림을 넣거나, "바코드로 검색하여 만들기"를 고르거나 참고할 링크를 넣어 주세요.' : '② 사진을 한 장 이상 찍거나, 그대로 쓸 상세 그림을 넣어 주세요.'); return; }
   if (sw && !mdl) { alert('교체할 상품을 확인하지 못했습니다. 제품을 다시 골라 주세요.'); return; }
   if (sw && picks.some(p => mdl.specs.indexOf(p.spec) < 0)) { alert('담은 제품 중에 다른 상품의 제품이 있습니다. 빼고 다시 보내 주세요.'); return; }
   if (!sw && !shots.length && !confirm('사진 없이 상세 그림만 보냅니다. 대표이미지는 상세 그림에서 잘라 만들게 됩니다. 이대로 보낼까요?')) return;
-  if (sw && !confirm('기존 상세 교체 요청을 보냅니다.\n\n상품: ' + mdl.name + '\n사방넷코드: ' + mdl.sab + '\n담은 옵션: ' + picks.length + '개 (상품 전체 ' + mdl.specs.length + '개)\n' + (dfiles.length ? '올린 그림 ' + dfiles.length + '장을 새 상세로 씁니다.' : '사진 ' + shots.length + '장으로 새 상세를 만듭니다.') + '\n\n보낼까요?')) return;
+  if (sw && !confirm('기존 상세 교체 요청을 보냅니다.\n\n상품: ' + mdl.name + '\n사방넷코드: ' + mdl.sab + '\n담은 옵션: ' + picks.length + '개 (상품 전체 ' + mdl.specs.length + '개)\n' + (dfiles.length ? '올린 그림 ' + dfiles.length + '장을 새 상세로 씁니다.' : web ? '사진 없이, 작업 PC가 ' + (links.length ? '참고 링크 ' + links.length + '개와 ' : '') + '바코드·품명 검색으로 제조사 자료를 찾아 새 상세를 만듭니다.' : '사진 ' + shots.length + '장으로 새 상세를 만듭니다.' + (links.length ? ' (참고 링크 ' + links.length + '개 같이 전달)' : '')) + '\n\n보낼까요?')) return;
   renderShots();
   const multi = picks.length > 1, first = picks[0];
   const ord = multi ? picks.flatMap(p => shots.filter(s => s.spec === p.spec)) : shots.slice();   // 보내는 사진 순서 = 옵션 순서
@@ -1081,11 +1099,11 @@ async function send() {
   }
   const optLine = cut => multi ? ' [옵션 ' + picks.length + '개·이 순서로] ' + picks.map((p, i) => (i + 1) + ') ' + p.spec + (cut ? ' ' + p.name.slice(0, cut) : '') + (p.manual ? ' (목록에 없는 제품·직접 입력)' : '') + ' =사진 ' + (nums(p) || '없음')).join(' / ') : '';
   const tail = ord.some(s => !s.cut) ? ' [누끼 없는 사진 포함: ' + ord.map((s, i) => s.cut ? '' : i + 1).filter(x => x).join(',') + '번]' : '';
-  const base = $('memo').value.trim();
+  const base = (web ? '[사진 없이 제작: 바코드·품명 검색] ' : '') + $('memo').value.trim() + (links.length ? ' [참고 링크] ' + links.join(' ') : '');
   let memo = base + optLine(40) + tail;
   if (memo.length > 1000) memo = base + optLine(0) + tail;   // 서버가 1,000자까지만 받음 → 품명을 빼고 SPEC만
   if (memo.length > 1000) { alert('전달할 말이 너무 깁니다. ' + (memo.length - 1000) + '자 줄여 주세요(옵션 목록이 같이 들어가서 그렇습니다).'); return; }
-  const job = {kind: sw ? 'remake' : 'make', model: sw ? {code: mdl.code, sabang: mdl.sab} : null, files: dfiles.map(d => ({blob: d.blob, ext: d.ext, parts: d.parts})), spec: first.spec, name: first.name.slice(0, 150) + (first.manual ? ' [목록에 없는 제품·직접 입력]' : '') + (multi ? ' 외 옵션 ' + (picks.length - 1) + '개' : ''), who: who(), memo,
+  const job = {kind: sw ? 'remake' : 'make', model: sw ? {code: mdl.code, sabang: mdl.sab} : null, files: dfiles.map(d => ({blob: d.blob, ext: d.ext, parts: d.parts})), spec: first.spec, name: first.name.slice(0, 150) + (first.manual ? ' [목록에 없는 제품·직접 입력]' : '') + (multi ? ' 외 옵션 ' + (picks.length - 1) + '개' : ''), who: who(), memo, src: web ? 'web' : '',
     n: ord.length, photos: ord.map(s => ({o: s.o, m: s.m})), id: '', sent: {}, made: Date.now()};
   await idb.set('out', job);
   draftOff = true; await idb.del('draft').catch(() => {});   // 이제부터는 '보내는 중인 요청'이 보관함. 같은 요청이 두 번 가지 않게 쓰던 내용은 지움
@@ -1101,7 +1119,7 @@ async function pushOut(job) {
   for (;;) {
     try {
       busy('보내는 중', job.name, '화면을 닫지 말고 기다려 주세요. 닫혀도 다시 열면 이어서 보냅니다.', step() / total * 100);
-      if (!job.id) { const r = await call('hubJobNew', [pin(), {spec: job.spec, name: job.name, who: job.who, memo: job.memo, n: job.n, kind: job.kind || 'make', target: job.target || '', model: job.model || null, files: files.map(f => ({ext: f.ext, parts: f.parts}))}]); if (r.err) throw new Error(r.err); job.id = r.id; await idb.set('out', job); }
+      if (!job.id) { const r = await call('hubJobNew', [pin(), {spec: job.spec, name: job.name, who: job.who, memo: job.memo, n: job.n, kind: job.kind || 'make', src: job.src || '', target: job.target || '', model: job.model || null, files: files.map(f => ({ext: f.ext, parts: f.parts}))}]); if (r.err) throw new Error(r.err); job.id = r.id; await idb.set('out', job); }
       for (let i = 0; i < job.n; i++) for (const k of ['o', 'm']) {
         if (job.sent[i + k]) continue;
         busy('보내는 중', job.name, '사진 ' + (i + 1) + '/' + job.n + (k === 'm' ? ' (누끼)' : ' (원본)'), step() / total * 100);
@@ -1143,7 +1161,7 @@ async function pushOut(job) {
     }
   }
 }
-function resetNew() { SWM = ''; draftOff = true; shots.forEach(s => URL.revokeObjectURL(s.url)); shots = []; dfiles.forEach(d => URL.revokeObjectURL(d.url)); dfiles = []; renderDetailFiles(); picks = []; adding = false; shotFor = ''; renderShots(); $('q').value = ''; $('hits').textContent = ''; $('memo').value = ''; $('cutMsg').textContent = ''; $('newSpec').value = ''; $('newName').value = ''; draftOff = false; saveDraft(); }
+function resetNew() { SWM = ''; draftOff = true; shots.forEach(s => URL.revokeObjectURL(s.url)); shots = []; dfiles.forEach(d => URL.revokeObjectURL(d.url)); dfiles = []; renderDetailFiles(); picks = []; adding = false; shotFor = ''; renderShots(); $('q').value = ''; $('hits').textContent = ''; $('memo').value = ''; $('refLink').value = ''; $('useWeb').checked = false; $('cutMsg').textContent = ''; $('newSpec').value = ''; $('newName').value = ''; draftOff = false; saveDraft(); }
 function resumePending() { idb.get('out').then(job => { renderPending(); if (job && navigator.onLine !== false && !sending) pushOut(job); }).catch(() => {}); }
 function renderPending() {
   idb.get('out').then(job => {
@@ -1663,7 +1681,7 @@ $('newPick').onclick = () => { const s = $('newSpec').value.trim(), n = $('newNa
 $('scanBtn').onclick = openScan; $('scanClose').onclick = closeScan;
 $('cam').addEventListener('click', () => { LS.set('camAt', String(Date.now())); killCut(); });   // 카메라 앱에 가 있는 동안 화면이 내려갔는지 알아보는 표시
 $('cam').onchange = e => { LS.set('camAt', ''); const f = [...e.target.files]; e.target.value = ''; $('crashBox').classList.add('hide'); addFiles(f); };
-let memoT = null; $('memo').oninput = () => { clearTimeout(memoT); memoT = setTimeout(saveDraft, 600); };
+let memoT = null; $('memo').oninput = $('refLink').oninput = () => { clearTimeout(memoT); memoT = setTimeout(saveDraft, 600); }; $('useWeb').onchange = () => saveDraft();
 $('album').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
 $('closeView').onclick = () => $('view').classList.add('hide');
 $('delShot').onclick = () => { $('view').classList.add('hide'); shotFor = shots[viewAt] ? shots[viewAt].spec : ''; delShot(viewAt); $('cam').click(); };
