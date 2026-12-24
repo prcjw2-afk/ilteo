@@ -37,7 +37,8 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 .tile .pic{height:108px;background:#dfe6ee center/cover no-repeat}
 .tile span{display:block;padding:11px 12px 4px;font-size:16px}
 .tile small{display:block;padding:0 12px 12px;font-weight:400;color:var(--sub);font-size:13px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);overflow-wrap:anywhere;min-width:0}
+html,body{max-width:100%;overflow-x:clip}
 .card h3{margin:0 0 8px;font-size:16px}
 .note{font-size:13px;color:var(--sub);line-height:1.5}
 .tabs{display:flex;gap:8px;margin-top:12px}
@@ -57,7 +58,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 .mdl .olds{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mdl .olds a{display:block;width:54px;height:72px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f6f4ee}.mdl .olds img{width:100%;height:100%;object-fit:cover;object-position:top}
 .sib{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .sib .hd{display:flex;gap:8px;align-items:center;margin-bottom:4px}.sib .hd b{flex:1;font-size:15px}
-.xbox{margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:14px;line-height:1.5}
+.xbox{overflow-wrap:anywhere;margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:14px;line-height:1.5}
 .xbox code{display:block;margin:4px 0 8px;padding:8px;background:#f3f1ea;border-radius:8px;font-size:13px;word-break:break-all;user-select:all;-webkit-user-select:all}
 .hit .ck{width:24px;height:24px;border-radius:7px;border:1.5px solid #b9b29f;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px}
 .hit.on .ck{background:var(--accent);border-color:var(--accent)}
@@ -100,8 +101,8 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 .s-wait .badge{background:#fdf1d2;color:#8a5a00}.s-run .badge{background:#dbe7ff;color:#1e40af}.s-review .badge{background:#f0e1ff;color:#6b21a8}.s-ok .badge{background:#dcf3e7;color:#14613f}.s-bad .badge{background:#fde0e0;color:var(--bad)}
 .steps{display:flex;gap:3px;margin:10px 0 6px}
 .steps i{flex:1;height:6px;border-radius:4px;background:#e6e1d4}.steps i.d{background:var(--accent)}.steps i.c{background:#2563eb}
-.job .meta{font-size:13px;color:var(--sub);line-height:1.5}
-.job .msg{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px;background:#f6f3ea;line-height:1.45}
+.job .meta{font-size:13px;color:var(--sub);line-height:1.5;overflow-wrap:anywhere;word-break:break-word}
+.job .msg{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px;background:#f6f3ea;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
 .job .msg.bad{background:#fde8e8;color:#8f1515}
 .job .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .job .check{margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
@@ -254,10 +255,10 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
           <button class="sub small" id="useAsIs" style="margin-top:8px">📄 기존 상세 그대로 사용</button>
           <input type="file" id="dpick" accept="image/jpeg,image/png,image/gif" multiple class="hide">
         </div>
-        <div id="webBox" class="hide" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
-          <b style="font-size:15px">사진도 완성 그림도 없나요?</b>
-          <p class="note">제조사 자료로 새 상세를 만듭니다. 아래를 고르면 작업 PC가 이 제품의 바코드·품명으로 제조사 자료를 찾아 만듭니다. 참고할 링크(제조사 제품 페이지 등)를 넣으면 그 페이지를 먼저 봅니다. 링크는 사진을 찍은 요청에도 같이 넣을 수 있습니다.</p>
-          <label style="display:flex;gap:8px;align-items:center;font-size:15px;margin-top:8px"><input type="checkbox" id="useWeb" style="width:20px;height:20px;flex:none"> 🔎 바코드로 검색하여 만들기(사진 없이)</label>
+        <div id="webBox" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+          <b style="font-size:15px" id="webT">참고할 링크가 있나요?</b>
+          <p class="note" id="webN"></p>
+          <label id="useWebRow" class="hide" style="display:flex;gap:8px;align-items:center;font-size:15px;margin-top:8px"><input type="checkbox" id="useWeb" style="width:20px;height:20px;flex:none"> 🔎 바코드로 검색하여 만들기(사진 없이)</label>
           <textarea id="refLink" rows="2" style="margin-top:8px" placeholder="🔗 참고할 링크(선택) https://… 여러 개면 줄을 바꿔서, 3개까지"></textarea>
         </div>
       </div>
@@ -361,7 +362,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 
 <script>
 'use strict';
-const BUILD = '261224162832';
+const BUILD = '261224173756';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -528,7 +529,9 @@ function ensureModel() {
 function applyMode() {
   const sw = MODE === 'swap';
   ['swapLead', 'mdlInfo', 'overLink'].forEach(k => $(k).classList.toggle('hide', !sw));
-  $('newBox').classList.toggle('hide', sw); $('webBox').classList.toggle('hide', !sw);
+  $('newBox').classList.toggle('hide', sw); $('useWebRow').classList.toggle('hide', !sw);
+  $('webT').textContent = sw ? '사진도 완성 그림도 없나요? 참고할 링크가 있나요?' : '참고할 링크가 있나요?';
+  $('webN').textContent = sw ? '사진이 없으면 제조사 자료로 새 상세를 만듭니다. 아래를 고르면 작업 PC가 이 제품의 바코드·품명으로 제조사 자료를 찾아 만듭니다. 참고할 링크(제조사 제품 페이지 등)를 넣으면 그 페이지를 먼저 봅니다. 사진을 찍은 요청에도 링크를 같이 넣을 수 있고, 링크를 어떻게 쓸지(예: 설명만 참고, 링크의 사진은 쓰지 않기)는 ③ 전달할 말에 적어 주세요.' : '제조사 제품 페이지 등 참고할 주소를 넣으면 작업 PC가 그 페이지를 봅니다. 링크를 어떻게 쓸지(예: 설명만 참고, 링크의 사진은 쓰지 않기)는 ③ 전달할 말에 적어 주세요.';
   $('findNote').textContent = sw ? '찾은 제품을 누르면 담깁니다. 한 번에 한 상품(같은 상세를 쓰는 옵션들)만 교체할 수 있습니다.' : '색상·규격이 여러 개인 제품은 옵션을 전부 눌러 담아 주세요(여러 개 선택).';
   $('asIsT').textContent = sw ? '이미 완성된 새 상세 그림이 있나요?' : '이미 괜찮은 상세페이지가 있나요?';
   $('asIsN').textContent = sw ? '제조사·공급처가 준 상세 그림이나 직접 만든 그림이 있으면 새로 만들지 않고 그 그림으로 교체합니다(이때는 사진을 찍지 않아도 됩니다). 그림 파일(jpg·png·gif)을 순서대로 골라 주세요. 최대 5개, 한 개 20MB까지.'
@@ -721,7 +724,9 @@ onmessage = async e => {
   } catch (err) { postMessage({t: 'fail', id, m: String(err && err.message || err)}); }
 };`;
 let cutW = null, cutIdle = null, cutSeq = 0, cutBusy = false;
-function killCut() { clearTimeout(cutIdle); if (cutW) { cutW.terminate(); cutW = null; } }
+let cutQ = [], cutRun = false, cutHold = false, cutRej = null;   // 누끼 대기열: 처리 중에도 사진을 계속 넣을 수 있음. 카메라를 여는 동안은 멈췄다가(cutHold) 돌아오면 이어서 함
+const CUT_PAUSE = '__cut_pause__';
+function killCut() { clearTimeout(cutIdle); if (cutW) { cutW.terminate(); cutW = null; } if (cutRej) { const r = cutRej; cutRej = null; r(new Error(CUT_PAUSE)); } }
 const freeCv = c => { if (c) c.width = c.height = 0; };   // 아이폰은 캔버스 메모리 한도가 따로 있어 다 쓴 캔버스는 바로 비움
 /** 원본 캔버스 → 1024×1024 불투명도(0~255) 배열 */
 function cutAlpha(canvas) {
@@ -730,6 +735,8 @@ function cutAlpha(canvas) {
   const sx = sc.getContext('2d', {willReadFrequently: true}); sx.drawImage(canvas, 0, 0, 1024, 1024);
   const rgba = sx.getImageData(0, 0, 1024, 1024).data; freeCv(sc);
   return new Promise((ok, no) => {
+    if (cutHold) { no(new Error(CUT_PAUSE)); return; }
+    cutRej = no;
     if (!cutW) cutW = new Worker(URL.createObjectURL(new Blob([CUT_WORKER], {type: 'text/javascript'})), {type: 'module'});
     const w = cutW, id = ++cutSeq;
     const end = () => { w.onmessage = w.onerror = null; clearTimeout(cutIdle); cutIdle = setTimeout(killCut, 40000); };
@@ -737,9 +744,9 @@ function cutAlpha(canvas) {
       const d = e.data;
       if (d.t === 'say') $('cutMsg').textContent = d.m;
       else if (d.t === 'kept') { if (!d.ok) LS.set('cutKeep', 'no'); else LS.set('cutKeep', ''); }
-      else if (d.id === id) { end(); if (d.t === 'done') ok(d.a); else no(new Error(d.m)); }
+      else if (d.id === id) { end(); cutRej = null; if (d.t === 'done') ok(d.a); else no(new Error(d.m)); }
     };
-    w.onerror = e => { end(); killCut(); no(new Error('누끼 도구가 멈췄습니다' + (e && e.message ? ' (' + e.message + ')' : ''))); };
+    w.onerror = e => { end(); cutRej = null; killCut(); no(new Error('누끼 도구가 멈췄습니다' + (e && e.message ? ' (' + e.message + ')' : ''))); };
     w.postMessage({id, rgba}, [rgba.buffer]);
   });
 }
@@ -784,38 +791,51 @@ async function makeShot(canvas, noCut) {
 }
 /* 누끼 도중 폰이 화면을 내려 버려도(메모리 부족 등) 사진과 진행 상태가 남도록:
    처리 전에 사진 파일을 기기에 적어 두고('cutting'), 끝나면 지웁니다. 다시 열렸을 때 남아 있으면 그 사진에서 멈춘 것입니다. */
-async function addFiles(files, mode) {
-  if (cutBusy) { toast('앞 사진 처리가 끝난 뒤에 넣어 주세요.'); return; }
-  cutBusy = true;
-  const noCut = mode === 'nocut', spec = shotFor || (picks[0] ? picks[0].spec : '');
-  let k = 0, skipped = 0;
+const saveCutQ = () => (cutQ.length ? idb.set('cutq', cutQ.map(q => ({file: q.file, spec: q.spec, mode: q.mode || ''}))) : idb.del('cutq')).catch(() => {});
+function addFiles(files, mode) {
+  const spec = shotFor || (picks[0] ? picks[0].spec : '');
+  let skipped = 0;
+  for (const f of files) { if (shots.length + cutQ.length >= MAXSHOT) { skipped++; continue; } cutQ.push({file: f, spec, mode: mode || ''}); }
+  if (skipped) toast('사진은 최대 ' + MAXSHOT + '장입니다. ' + skipped + '장은 넣지 않았습니다.', 4000);
+  cutBusy = cutQ.length > 0; saveCutQ();
+  if (cutRun && cutQ.length > 1) toast('앞 사진을 처리하는 중입니다. 이 사진은 이어서 처리합니다(대기 ' + (cutQ.length - 1) + '장). 계속 찍으셔도 됩니다.', 3500);
+  return pumpCut();
+}
+async function pumpCut() {
+  if (cutRun || cutHold) return;
+  cutRun = true;
   try {
-    for (const f of files) {
-      if (shots.length >= MAXSHOT) { skipped = files.length - k; break; }
-      k++;
-      const head = files.length > 1 ? '사진 ' + k + '/' + files.length + ' · ' : '';
+    while (cutQ.length) {
+      const q = cutQ[0], f = q.file, mode = q.mode, noCut = mode === 'nocut', spec = q.spec;
+      const head = cutQ.length > 1 ? '대기 ' + (cutQ.length - 1) + '장 · ' : '';
       $('cutMsg').textContent = head + '사진 여는 중…';
       const prev = await idb.get('cutting').catch(() => null);
       await idb.set('cutting', {file: f, at: Date.now(), tries: mode && prev ? prev.tries || 1 : 0, spec}).catch(() => {});
       let cv;
-      try { cv = await fileToCanvas(f); } catch (e) { $('cutMsg').textContent = head + e.message; await idb.del('cutting').catch(() => {}); continue; }
+      try { cv = await fileToCanvas(f); } catch (e) { $('cutMsg').textContent = head + e.message; await idb.del('cutting').catch(() => {}); cutQ.shift(); await saveCutQ(); continue; }
       const t0 = Date.now();
       let shot = null;
       try {
         shot = await makeShot(cv, noCut);
         $('cutMsg').textContent = head + (noCut ? '누끼 없이 넣었습니다.' : '누끼 완료 (' + ((Date.now() - t0) / 1000).toFixed(1) + '초). ' + (shot.parts > 1 ? '떨어진 조각이 ' + (shot.parts - 1) + '개 같이 남았습니다. 필요 없으면 사진을 눌러 지워 주세요.' : '눌러서 크게 확인해 주세요.'));
       } catch (e) {
+        if (e && e.message === CUT_PAUSE) {   // 카메라를 열어서 멈춤: 이 사진은 대기열에 그대로 두고, 돌아오면 다시 함
+          freeCv(cv); await idb.del('cutting').catch(() => {});
+          $('cutMsg').textContent = '카메라를 여는 동안 누끼를 잠시 멈췄습니다. 돌아오면 이어서 합니다(대기 ' + cutQ.length + '장).';
+          return;
+        }
         $('cutMsg').textContent = '';
         if (!noCut && confirm(head + '누끼를 따지 못했습니다.\n' + (e && e.message || e) + '\n\n누끼 없이 원본 그대로 넣을까요? 작업 PC가 배경을 지웁니다. (취소 = 이 사진 버림)')) shot = await makeShot(cv, true);
       }
       freeCv(cv);
       if (shot) { shot.spec = spec; shots.push(shot); }
+      cutQ.shift(); await saveCutQ();
       await idb.del('cutting').catch(() => {});
       renderShots(); await saveDraft();
     }
-    if (skipped) toast('사진은 최대 ' + MAXSHOT + '장입니다. ' + skipped + '장은 넣지 않았습니다.', 4000);
-  } finally { cutBusy = false; }
+  } finally { cutRun = false; cutBusy = cutQ.length > 0; }
 }
+function cutResume() { if (!cutHold) return; cutHold = false; if (cutQ.length) pumpCut(); }
 /* ── 쓰던 내용 보관(기기 안): 화면이 새로 열려도 고른 제품·찍은 사진·메모가 그대로 돌아옵니다 ── */
 let WAS = '', CAM_AT = 0, draftOff = false;
 function saveDraft() {
@@ -828,7 +848,9 @@ function saveDraft() {
 async function restoreDraft() {
   const was = WAS, camAt = CAM_AT; WAS = ''; CAM_AT = 0;
   let d = null, c = null;
-  try { d = await idb.get('draft'); c = await idb.get('cutting'); } catch (e) {}
+  let cq = null;
+  try { d = await idb.get('draft'); c = await idb.get('cutting'); cq = await idb.get('cutq'); } catch (e) {}
+  if (Array.isArray(cq) && !cutQ.length) { cutQ = cq.filter(q => q && q.file).slice(c ? 1 : 0); cutBusy = cutQ.length > 0; saveCutQ(); }   // 화면이 새로 열려도 기다리던 사진은 이어서 처리(맨 앞 것이 누끼 도중 멈춘 사진이면 아래 안내 상자에서 다룸)
   if (d && Date.now() - d.at > 24 * 3600 * 1000) { d = null; idb.del('draft').catch(() => {}); }
   if (c && Date.now() - c.at > 24 * 3600 * 1000) { c = null; idb.del('cutting').catch(() => {}); }
   if (d && !shots.length && !dfiles.length && !picks.length) {
@@ -845,6 +867,7 @@ async function restoreDraft() {
   if (c || camLost || (was === 'detail' && (d || 0))) { show('detail'); renderShots(); renderDetailFiles(); if (MODE === 'swap') ensureModel(); }
   else if (was === 'swap' || was === 'log') show(was);
   if (c) crashCard(c);
+  else if (cutQ.length) pumpCut();
   else if (camLost) {
     const box = $('crashBox'); box.textContent = ''; box.classList.remove('hide');
     box.appendChild(el('h3', '', '⚠ 방금 찍은 사진이 들어오지 못했습니다'));
@@ -861,7 +884,7 @@ function crashCard(c) {
   const go = mode => async () => { box.classList.add('hide'); await idb.set('cutting', Object.assign({}, c, {tries: (c.tries || 0) + 1})).catch(() => {}); shotFor = c.spec || ''; addFiles([c.file], mode); };
   const a = el('button', again ? 'sub small' : 'go small', '다시 해 보기'), b = el('button', again ? 'go small' : 'sub small', '누끼 없이 넣기'), x = el('button', 'sub small', '이 사진 버리기');
   a.onclick = go('retry'); b.onclick = go('nocut');
-  x.onclick = () => { idb.del('cutting').catch(() => {}); box.classList.add('hide'); };
+  x.onclick = () => { idb.del('cutting').catch(() => {}); box.classList.add('hide'); pumpCut(); };
   r.appendChild(a); r.appendChild(b); r.appendChild(x); box.appendChild(r);
 }
 function shotTile(s, i) {
@@ -873,7 +896,7 @@ function shotTile(s, i) {
 }
 function addBtns(box, spec) {
   if (shots.length >= MAXSHOT) return;
-  const go = id => () => { if (cutBusy) { toast('앞 사진 처리가 끝난 뒤에 눌러 주세요.'); return; } shotFor = spec; $(id).click(); };
+  const go = id => () => { shotFor = spec; $(id).click(); };   // 누끼가 도는 중에도 계속 찍을 수 있음(대기열)
   const a = el('button', 'addshot', '📷 찍기'); a.onclick = go('cam'); box.appendChild(a);
   const b = el('button', 'addshot', '🖼 앨범에서'); b.onclick = go('album'); box.appendChild(b);
 }
@@ -1078,9 +1101,9 @@ function refLinks() {
 async function send() {
   if (sending) return;
   if (!picks.length) { toast('① 제품을 먼저 골라 주세요.'); return; }
-  if (cutBusy) { toast('사진 처리가 끝난 뒤에 보내 주세요.'); return; }
+  if (cutBusy) { toast('사진 처리가 끝난 뒤에 보내 주세요' + (cutQ.length ? '(남은 ' + cutQ.length + '장).' : '.')); cutHold = false; pumpCut(); return; }
   const sw = MODE === 'swap', mdl = curModel();
-  const links = sw ? refLinks() : [];
+  const links = refLinks();
   if (!links) return;
   const web = sw && !shots.length && !dfiles.length && ($('useWeb').checked || links.length > 0);   // 사진·그림 없이: 바코드·품명 검색 / 참고 링크로 제작
   if (!shots.length && !dfiles.length && !web) { toast(sw ? '② 사진을 찍거나, 완성 그림을 넣거나, "바코드로 검색하여 만들기"를 고르거나 참고할 링크를 넣어 주세요.' : '② 사진을 한 장 이상 찍거나, 그대로 쓸 상세 그림을 넣어 주세요.'); return; }
@@ -1687,8 +1710,10 @@ $('morePick').onclick = () => { adding = true; renderPicks(); renderHits(); $('q
 $('pickDone').onclick = () => { adding = false; renderPicks(); };
 $('newPick').onclick = () => { const s = $('newSpec').value.trim(), n = $('newName').value.trim(); if (!/^\d{6}$/.test(s) || !n) { toast('SPEC 6자리와 품명을 모두 적어 주세요.'); return; } const hit = P ? P.S.indexOf(s) : -1; if (hit >= 0) { addPick({spec: s, name: P.N[hit]}); toast('목록에 있는 제품입니다: ' + P.N[hit]); } else addPick({spec: s, name: n, manual: true}); $('newSpec').value = ''; $('newName').value = ''; };
 $('scanBtn').onclick = openScan; $('scanClose').onclick = closeScan;
-$('cam').addEventListener('click', () => { LS.set('camAt', String(Date.now())); killCut(); });   // 카메라 앱에 가 있는 동안 화면이 내려갔는지 알아보는 표시
-$('cam').onchange = e => { LS.set('camAt', ''); const f = [...e.target.files]; e.target.value = ''; $('crashBox').classList.add('hide'); addFiles(f); };
+$('cam').addEventListener('click', () => { LS.set('camAt', String(Date.now())); cutHold = true; killCut(); });
+$('cam').addEventListener('cancel', () => setTimeout(cutResume, 300));
+window.addEventListener('focus', () => setTimeout(cutResume, 1500));   // 카메라 앱에 가 있는 동안 화면이 내려갔는지 알아보는 표시
+$('cam').onchange = e => { LS.set('camAt', ''); cutHold = false; const f = [...e.target.files]; e.target.value = ''; $('crashBox').classList.add('hide'); addFiles(f); };
 let memoT = null; $('memo').oninput = $('refLink').oninput = () => { clearTimeout(memoT); memoT = setTimeout(saveDraft, 600); }; $('useWeb').onchange = () => saveDraft();
 $('album').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
 $('closeView').onclick = () => $('view').classList.add('hide');
@@ -1706,7 +1731,7 @@ $('send').onclick = send;
 $('syncBtn').onclick = () => call('hubSyncReq', [pin(), who()]).then(r => { if (r.err) { alert(r.err); return; } toast(r.pc.on ? '요청했습니다. PC가 곧 처리합니다.' : '요청했습니다. PC가 꺼져 있어 켜지면 처리합니다.', 4000); refreshHome(); }).catch(e => alert('연결하지 못했습니다. 요청되지 않았습니다. (' + e.message + ')'));
 $('reloadProd').onclick = () => loadProducts(true);
 window.addEventListener('online', resumePending);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => LS.set('camAt', ''), 4000); if (!document.hidden && !sending) resumePending(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(cutResume, 1500); if (!document.hidden) setTimeout(() => LS.set('camAt', ''), 4000); if (!document.hidden && !sending) resumePending(); });
 boot();
 </script>
 </body>
