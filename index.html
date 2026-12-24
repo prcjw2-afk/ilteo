@@ -361,7 +361,7 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 
 <script>
 'use strict';
-const BUILD = '261224151735';
+const BUILD = '261224162832';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -410,7 +410,7 @@ function show(name) {
   if (name === 'swap') { renderPending(); loadSwapList(); timer = setInterval(pingPc, 20000); }
   if (name === 'log') loadLog();
   if (name === 'cate') { cateOpen(); timer = setInterval(cateReqs, 8000); }
-  if (name === 'detail') { applyMode(); if (MODE === 'swap') ensureModel(); renderPending(); if (!$('paneList').classList.contains('hide')) loadJobs(); timer = setInterval(() => { if (!$('paneList').classList.contains('hide')) loadJobs(); else pingPc(); }, 20000); }
+  if (name === 'detail') { applyMode(); if (MODE === 'swap') ensureModel(); renderPending(); if (!$('paneList').classList.contains('hide')) loadJobs(); let tk = 0; timer = setInterval(() => { tk++; if (!$('paneList').classList.contains('hide')) loadJobs(); else if (tk % 3 === 0) pingPc(); }, 6000); }   // 진행 현황은 6초마다 새로 읽음
 }
 function setPc(pc) {
   if (!pc) return;
@@ -1120,12 +1120,20 @@ async function pushOut(job) {
     try {
       busy('보내는 중', job.name, '화면을 닫지 말고 기다려 주세요. 닫혀도 다시 열면 이어서 보냅니다.', step() / total * 100);
       if (!job.id) { const r = await call('hubJobNew', [pin(), {spec: job.spec, name: job.name, who: job.who, memo: job.memo, n: job.n, kind: job.kind || 'make', src: job.src || '', target: job.target || '', model: job.model || null, files: files.map(f => ({ext: f.ext, parts: f.parts}))}]); if (r.err) throw new Error(r.err); job.id = r.id; await idb.set('out', job); }
-      for (let i = 0; i < job.n; i++) for (const k of ['o', 'm']) {
-        if (job.sent[i + k]) continue;
-        busy('보내는 중', job.name, '사진 ' + (i + 1) + '/' + job.n + (k === 'm' ? ' (누끼)' : ' (원본)'), step() / total * 100);
-        const r = await call('hubPhoto', [pin(), job.id, i, k, job.photos[i][k]], 120000);
-        if (r.err) throw new Error(r.err);
-        job.sent[i + k] = 1; await idb.set('out', job);
+      {   // 사진은 3장씩 동시에 보냅니다(한 장씩 차례로 보내면 장수만큼 오래 걸림). 같은 사진이 두 번 가도 서버가 한 번만 저장합니다.
+        const todo = []; for (let i = 0; i < job.n; i++) for (const k of ['o', 'm']) if (!job.sent[i + k]) todo.push([i, k]);
+        let at = 0, saveQ = Promise.resolve();
+        const lane = async () => {
+          while (at < todo.length) {
+            const [i, k] = todo[at++];
+            try { const r = await call('hubPhoto', [pin(), job.id, i, k, job.photos[i][k]], 120000); if (r.err) throw new Error(r.err); }
+            catch (e) { at = todo.length; throw e; }
+            job.sent[i + k] = 1; saveQ = saveQ.then(() => idb.set('out', job));
+            busy('보내는 중', job.name, '사진 ' + Object.keys(job.sent).filter(x => /^\d+[om]$/.test(x)).length + '/' + job.n * 2 + ' (원본·누끼)', step() / total * 100);
+          }
+        };
+        if (todo.length) busy('보내는 중', job.name, '사진 ' + (job.n * 2 - todo.length) + '/' + job.n * 2 + ' (원본·누끼)', step() / total * 100);
+        try { await Promise.all([lane(), lane(), lane()]); } finally { await saveQ.catch(() => {}); }
       }
       for (let i = 0; i < files.length; i++) for (let p = 0; p < files[i].parts; p++) {
         const k = 'f' + i + '_' + p;
