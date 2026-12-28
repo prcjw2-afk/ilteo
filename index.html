@@ -365,7 +365,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 <script>
 'use strict';
-const BUILD = '261228161727';
+const BUILD = '261228163627';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -439,7 +439,7 @@ function login() {
 function enter(r) {
   ROLE = r.role; setPc(r.pc);
   $('hello').textContent = who() + (ROLE === 'lead' ? ' 팀장' : '') + ' 님, 안녕하세요';
-  show('home'); loadProducts(false); resumePending(); restoreDraft();
+  show('home'); const pr = loadProducts(false); resumePending(); const rd = restoreDraft(); if (GO) runGo(Promise.all([pr, rd]));
 }
 function boot() {
   $('ver').textContent = '화면 ' + BUILD;
@@ -448,7 +448,39 @@ function boot() {
   WAS = LS.get('screen'); CAM_AT = Number(LS.get('camAt') || 0); LS.set('camAt', '');
   $('who').value = who();
   call('hubLogin', [pin()]).then(r => { if (r.err) { show('login'); $('loginMsg').textContent = r.err; } else enter(r); })
-    .catch(() => { ROLE = LS.get('role') || 'staff'; $('hello').textContent = who() + ' 님 · 지금은 연결이 안 됩니다'; show('home'); loadProducts(false); resumePending(); restoreDraft(); });
+    .catch(() => { ROLE = LS.get('role') || 'staff'; $('hello').textContent = who() + ' 님 · 지금은 연결이 안 됩니다'; show('home'); const pr = loadProducts(false); resumePending(); const rd = restoreDraft(); if (GO) runGo(Promise.all([pr, rd])); });
+}
+
+/* ── 바로가기: 주소가 ?go=new|swap&s=SPEC,SPEC… 이면 그 제품을 담은 채 시작(구글 시트 "올릴 것 목록"의 링크). 로그인 전이면 로그인한 뒤 이어감 ── */
+let GO = (() => { try { const q = new URLSearchParams(location.search), g = q.get('go'), s = (q.get('s') || '').split(',').map(x => x.trim()).filter((x, i, a) => /^[0-9A-Za-z\-]{1,20}$/.test(x) && a.indexOf(x) === i); return (g === 'new' || g === 'swap') && s.length ? {mode: g, specs: s} : null; } catch (e) { return null; } })();
+async function runGo(ready) {
+  const g = GO; if (!g) return; GO = null;
+  try { history.replaceState(null, '', location.pathname + (/[?&]api=mock/.test(location.search) ? '?api=mock' : '')); } catch (e) {}   // 새로고침해도 다시 담지 않게 주소에서 지움
+  toast('목록에서 고른 제품을 여는 중…', 4000);
+  try { await ready; } catch (e) {}
+  const nm = g.mode === 'swap' ? '기존 상세 교체' : '신규 제품 올리기';
+  if (!P) { alert('제품 목록을 받지 못해 바로가기를 열지 못했습니다.\n\n인터넷 연결을 확인하고 목록의 링크를 다시 눌러 주세요.'); return; }
+  if (picks.length || shots.length || dfiles.length) {
+    if (!confirm('쓰던 내용(제품 ' + picks.length + '개 · 사진 ' + shots.length + '장)이 남아 있습니다.\n\n확인 = 그 내용을 지우고 목록에서 고른 제품으로 "' + nm + '" 시작\n취소 = 쓰던 화면 그대로')) return;
+    resetNew();
+  }
+  MODE = g.mode; LS.set('mode', MODE); SWM = '';
+  show('detail'); tab('new');
+  if (MODE === 'swap') await ensureModel();
+  const max = MODE === 'swap' ? MAXPICK_SWAP : MAXPICK, miss = [], bad = [];
+  let n = 0;
+  for (const s of g.specs) {
+    const i = P.S.indexOf(s);
+    if (i < 0) { miss.push(s); continue; }
+    if (picks.length >= max) { bad.push(s); continue; }
+    if (MODE === 'swap') { const st = swapState(s), cur = curModel(); if (!st.ok || (cur && !st.models.some(m => m.code === cur.code))) { bad.push(s); continue; } }
+    if (addPick({spec: s, name: P.N[i]}, false, true)) n++; else bad.push(s);
+  }
+  adding = false; renderShots(); renderDetailFiles(); saveDraft();
+  let msg = '목록에서 고른 제품 ' + n + '개를 담았습니다.';
+  if (miss.length) msg += '\n\n제품 목록에 없어 담지 못한 것: ' + miss.join(', ') + '\n(홈에서 "목록 다시 받기"를 누른 뒤 링크를 다시 눌러 주세요)';
+  if (bad.length) msg += '\n\n담지 못한 것: ' + bad.join(', ') + (MODE === 'swap' ? '\n(사방넷코드 연결이 없거나, 다른 상품이거나, 한 번에 담는 수를 넘었습니다)' : '\n(한 번에 담는 수를 넘었습니다)');
+  if (miss.length || bad.length || !n) alert(msg); else toast(msg, 3500);
 }
 
 /* ── 제품 목록: 서버(ERP 자료)에서 한 번 받아 기기에 저장, 검색은 기기 안에서 바로 ── */
