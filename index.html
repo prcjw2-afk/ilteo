@@ -53,6 +53,9 @@ html,body{max-width:100%;overflow-x:clip}
 .hit .tg{flex:none;font-size:12px;font-weight:700;padding:3px 7px;border-radius:7px;background:#eaf5ef;color:#146c43;white-space:nowrap}
 .hit .tg.no{background:#fde8e8;color:#8f1515}
 .hit.dim b{color:#8a8576}
+.hit .tg.net,.pk .net{background:#ffe2b8;color:#8a3d00}
+.hit .nmw{flex:1;min-width:0}.hit .nmw b{display:block}.hit .nmw .tg{display:table;margin-top:4px}
+.pk .net{display:table;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:7px;margin-top:5px}
 .mdl{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:#fff;font-size:14px;line-height:1.45}
 .mdl b{display:block;font-size:15px}.mdl small{color:var(--sub)}
 .mdl .olds{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mdl .olds a{display:block;width:54px;height:72px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f6f4ee}.mdl .olds img{width:100%;height:100%;object-fit:cover;object-position:top}
@@ -362,7 +365,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 <script>
 'use strict';
-const BUILD = '261224173756';
+const BUILD = '261228161727';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -411,7 +414,7 @@ function show(name) {
   if (name === 'swap') { renderPending(); loadSwapList(); timer = setInterval(pingPc, 20000); }
   if (name === 'log') loadLog();
   if (name === 'cate') { cateOpen(); timer = setInterval(cateReqs, 8000); }
-  if (name === 'detail') { applyMode(); if (MODE === 'swap') ensureModel(); renderPending(); if (!$('paneList').classList.contains('hide')) loadJobs(); let tk = 0; timer = setInterval(() => { tk++; if (!$('paneList').classList.contains('hide')) loadJobs(); else if (tk % 3 === 0) pingPc(); }, 6000); }   // 진행 현황은 6초마다 새로 읽음
+  if (name === 'detail') { applyMode(); ensureModel(); renderPending(); if (!$('paneList').classList.contains('hide')) loadJobs(); let tk = 0; timer = setInterval(() => { tk++; if (!$('paneList').classList.contains('hide')) loadJobs(); else if (tk % 3 === 0) pingPc(); }, 6000); }   // 진행 현황은 6초마다 새로 읽음
 }
 function setPc(pc) {
   if (!pc) return;
@@ -502,6 +505,9 @@ function renderHits() {
     const on = picks.some(p => p.spec === P.S[i]), st = MODE === 'swap' ? swapState(P.S[i]) : null;
     const d = el('div', 'hit' + (on ? ' on' : '') + (st && !st.ok ? ' dim' : '')); d.appendChild(el('span', 'ck', on ? '✓' : '')); d.appendChild(el('b', '', P.N[i]));
     if (st) d.appendChild(el('span', 'tg' + (st.ok ? '' : ' no'), st.tag));
+    else if (netState(P.S[i])) {   // 신규 올리기: 이미 사방넷에 있는 제품 표시(막지는 않음). 품명이 길어도 눌리지 않게 품명 아래 줄에 둠
+      const w = el('div', 'nmw'), b = d.lastChild; d.replaceChild(w, b); w.appendChild(b); w.appendChild(el('span', 'tg net', '🌐 인터넷 올라가있음'));
+    }
     d.appendChild(el('code', '', P.S[i]));
     d.onclick = () => { if (on) dropPick(P.S[i]); else addPick({spec: P.S[i], name: P.N[i]}, true); renderHits(); }; box.appendChild(d);
   });
@@ -515,6 +521,8 @@ function swapState(spec) {
   if (ms.length) return {ok: false, tag: '사방넷코드 없음', why: '이 제품은 ERP 상품(모델 ' + ms[0].code + ')에는 묶여 있지만 사방넷코드가 없습니다.\n\n사방넷코드가 없으면 상세를 바꿔도 쇼핑몰로 보낼 수 없어 상세 교체를 할 수 없습니다. 팀장에게 알려 주세요.'};
   return {ok: false, tag: '쇼핑몰 연결 없음', why: '이 제품은 연결된 사방넷코드가 없습니다(쇼핑몰 상품에 묶여 있지 않음).\n\n아직 쇼핑몰에 올리지 않은 제품이면 "신규 제품 올리기"로 진행해 주세요.\n최근에 올린 제품이라면 자료(ERP ' + (SW.mAt || '시각 기록 없음') + ' 기준)에 아직 없을 수 있으니 팀장에게 알려 주세요.'};
 }
+/** 신규 제품 올리기: 이 SPEC 이 이미 사방넷코드가 있는 상품에 묶여 있으면 그 상품들(없거나 자료를 아직 못 받았으면 null). 알려 주기만 하고 막지 않음 */
+function netState(spec) { if (!SW.mVer) return null; const ok = modelsOf(spec).filter(m => m.sab); return ok.length ? ok : null; }
 function curModel() { if (MODE !== 'swap' || !picks.length) return null; const ms = modelsOf(picks[0].spec).filter(m => m.sab); return ms.filter(m => m.code === SWM)[0] || ms[0] || null; }
 function ensureModel() {
   if (SW.loading) return SW.loading;
@@ -522,7 +530,7 @@ function ensureModel() {
   SW.loading = loadModelData().then(() => {
     SW.loading = null;
     $('mdlInfo').textContent = SW.mVer ? '상품 연결 자료: ERP ' + (SW.mAt || '시각 기록 없음') + ' 기준 · 상품 ' + SW.mAll.toLocaleString() + '개. 그 뒤에 올린 상품은 아직 안 나올 수 있습니다.' : '상품 연결 자료를 받지 못했습니다. 인터넷 연결을 확인하고 화면을 새로 열어 주세요.';
-    if (MODE === 'swap' && !$('detail').classList.contains('hide')) { renderPicks(); if ($('q').value.trim() && !$('findBox').classList.contains('hide')) renderHits(); }
+    if (!$('detail').classList.contains('hide')) { renderPicks(); if ($('q').value.trim() && !$('findBox').classList.contains('hide')) renderHits(); }
   });
   return SW.loading;
 }
@@ -566,6 +574,7 @@ function addPick(p, stay, quiet) {
     if (!cur) SWM = st.models[0].code;
     if (!quiet) stay = false;   // 담은 뒤에는 찾기 칸을 접고, 같은 상품의 다른 옵션 목록을 보여 줌
   }
+  if (MODE !== 'swap' && !quiet && netState(p.spec)) toast('🌐 인터넷 올라가있음 — ' + p.name + ' (이미 쇼핑몰에 있는 제품입니다. 그대로 올릴 수도 있습니다)', 4500);
   picks.push(p); adding = !!stay;
   renderShots();
   const sv = saveDraft();
@@ -619,6 +628,8 @@ function renderPicks() {
     const r = el('div', 'pk'), t = el('div', 'nm');
     r.appendChild(el('span', 'no', picks.length > 1 ? String(i + 1) : '✓'));
     t.appendChild(el('b', '', p.name)); t.appendChild(el('code', '', 'SPEC ' + p.spec + (p.manual ? ' · 목록에 없는 제품(직접 입력)' : '') + (picks.length > 1 ? ' · 사진 ' + shots.filter(s => s.spec === p.spec).length + '장' : '')));
+    const net = MODE !== 'swap' && !p.manual ? netState(p.spec) : null;
+    if (net) t.appendChild(el('span', 'net', '🌐 인터넷 올라가있음 · 사방넷 ' + net[0].sab + (net.length > 1 ? ' 외 ' + (net.length - 1) + '개' : '')));
     r.appendChild(t);
     if (i > 0) { const up = el('button', 'sub', '▲'); up.onclick = () => { picks.splice(i - 1, 0, picks.splice(i, 1)[0]); renderShots(); saveDraft(); }; r.appendChild(up); }
     const x = el('button', 'sub', '✕'); x.onclick = () => { dropPick(p.spec); if (!$('findBox').classList.contains('hide')) renderHits(); }; r.appendChild(x);
@@ -670,7 +681,7 @@ function onBarcode(text) {
   if (!$('cate').classList.contains('hide')) { if (navigator.vibrate) navigator.vibrate(80); closeScan(); $('cq').value = text; cateHits(); return; }
   const hit = findProducts(text).filter(i => P.S[i] === text.padStart(6, '0') || P.B[i].split(',').some(b => unz(b) === unz(text)));
   if (navigator.vibrate) navigator.vibrate(80);
-  if (hit.length === 1) { closeScan(); if (addPick({spec: P.S[hit[0]], name: P.N[hit[0]]})) toast('찾았습니다: ' + P.N[hit[0]]); }
+  if (hit.length === 1) { closeScan(); if (addPick({spec: P.S[hit[0]], name: P.N[hit[0]]}) && !(MODE !== 'swap' && netState(P.S[hit[0]]))) toast('찾았습니다: ' + P.N[hit[0]]); }   // 이미 인터넷에 있는 제품은 addPick 이 따로 알림
   else if (hit.length > 1) { closeScan(); $('q').value = text; renderHits(); toast('같은 바코드 제품이 ' + hit.length + '개입니다. 골라 주세요.'); }
   else { $('scanMsg').textContent = text + ' — 목록에 없는 바코드입니다. 다른 면의 바코드를 찍거나 닫고 이름으로 찾아 주세요.'; $('scanMsg').style.background = '#b91c1c'; }
 }
@@ -864,7 +875,7 @@ async function restoreDraft() {
     } finally { draftOff = false; }
   }
   const camLost = !c && camAt && Date.now() - camAt < 15 * 60 * 1000;   // 카메라를 연 채로 화면이 새로 열림 = 찍은 사진이 돌아오지 못함
-  if (c || camLost || (was === 'detail' && (d || 0))) { show('detail'); renderShots(); renderDetailFiles(); if (MODE === 'swap') ensureModel(); }
+  if (c || camLost || (was === 'detail' && (d || 0))) { show('detail'); renderShots(); renderDetailFiles(); ensureModel(); }
   else if (was === 'swap' || was === 'log') show(was);
   if (c) crashCard(c);
   else if (cutQ.length) pumpCut();
