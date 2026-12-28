@@ -174,6 +174,47 @@ html,body{max-width:100%;overflow-x:clip}
 .csum li{margin:4px 0;font-size:14px;line-height:1.45}.csum .a{color:var(--accent);font-weight:700}.csum .d{color:var(--warn);font-weight:700}
 .creq{padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}
 .creq b{display:block;font-size:14.5px}.creq .s{font-weight:800}.creq .s.w{color:#a16207}.creq .s.ok{color:var(--accent)}.creq .s.bad{color:var(--bad)}
+
+/* 안 올린 신제품 */
+.wrap.wide{max-width:1180px}
+.tile.wide{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px solid var(--warn);background:#fff8f1}
+.tile.wide .num{flex:none;min-width:64px;height:64px;border-radius:16px;background:var(--warn);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.tile.wide.zero{border-color:var(--accent);background:#f1faf5}.tile.wide.zero .num{background:var(--accent)}
+.tile.wide span{padding:0 0 3px;font-size:17px}.tile.wide small{padding:0}
+.nsum{font-size:15px;line-height:1.6}.nsum b{font-size:19px}
+.nstale{color:var(--bad);font-weight:700}
+.nchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
+.nchip{background:#f3f1ea;color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:700}
+.nchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nchk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-left:4px}.nchk input{width:19px;height:19px;flex:none}
+.nmon{margin:16px 2px 2px;font-weight:800;font-size:15px;padding:7px 10px;background:#eef0f4;border-radius:8px}
+.nrow{display:grid;grid-template-columns:28px 84px minmax(0,1fr) 130px 62px 84px 190px 176px;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.nrow .meta{display:contents}
+.nrow.hd{font-weight:700;color:var(--sub);font-size:12.5px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.nrow input[type=checkbox]{width:20px;height:20px;padding:0}
+.nrow .nm b{display:block;font-weight:600;font-size:15px;line-height:1.35}.nrow .nm code{font-size:12.5px;color:var(--sub)}
+.nrow .q.has{font-weight:800;color:var(--accent)}.nrow .q.no{color:#9a958a}
+.nrow .stt{font-size:13px;font-weight:700;line-height:1.4}
+.nrow .stt.todo{color:var(--warn)}.nrow .stt.busy{color:#1e40af}.nrow .stt.done{color:var(--accent)}.nrow .stt.skip{color:#77736a}
+.nrow .stt small{display:block;font-weight:400;color:var(--sub)}
+.nrow .act{display:flex;gap:6px;justify-content:flex-end}.nrow .act button{padding:8px 11px;font-size:13.5px;border-radius:10px;white-space:nowrap}
+.nrow.off .nm b{color:#8a8576}
+.nrow .lb{display:none}
+.nbar{position:sticky;bottom:0;z-index:4;background:var(--navy);color:#fff;border-radius:14px 14px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;margin-top:10px}
+.nbar b{flex:1;font-size:14.5px}.nbar small{font-weight:400;opacity:.85}.nbar button{padding:9px 12px;font-size:14px}.nbar .go{background:#4ade80;color:#0b2a1b}.nbar .sub{background:rgba(255,255,255,.16);color:#fff}
+@media(max-width:860px){
+ .nrow.hd{display:none}
+ .nrow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start}
+ .nrow>label{flex:none;width:28px;padding-top:2px;order:0}
+ .nrow .nm{flex:1 1 0;min-width:0;order:1}
+ .nrow .d{order:2;width:100%;padding-left:38px;font-size:13px;color:var(--sub)}
+ .nrow .meta{order:3}.nrow .stt{order:4}.nrow .act{order:5}
+ .nbar small{display:none}
+ .nrow .meta{display:flex;flex-wrap:wrap;gap:2px 12px;width:100%;padding-left:38px;font-size:13px;color:var(--sub)}
+ .nrow .lb{display:inline}
+ .nrow .stt{width:100%;padding-left:38px}.nrow .stt small{display:inline;margin-left:6px}
+ .nrow .act{width:100%;padding-left:38px;justify-content:flex-start;margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -200,6 +241,7 @@ html,body{max-width:100%;overflow-x:clip}
   <section id="home" class="hide">
     <div class="hero" style="background-image:url(hero.jpg)"><div><h1>다솔낚시분당 일터</h1><p id="hello"></p></div></div>
     <div class="tiles">
+      <button class="tile wide" id="goTodo"><div class="num" id="todoNum">…</div><div><span>안 올린 신제품</span><small id="todoTile">확인 중…</small></div></button>
       <button class="tile" id="goDetail"><div class="pic" style="background-image:url(tile-detail.jpg)"></div><span>신규 제품 올리기</span><small>찍고, 누끼 확인하고, 제작 요청</small></button>
       <button class="tile" id="goSwap"><div class="pic g1">↻</div><span>기존 상세 교체</span><small>판매 중인 제품의 상세를 새로 만들어 교체</small></button>
       <button class="tile" id="goCate"><div class="pic g3">▦</div><span>카테고리 변경</span><small>쇼핑몰 분류·시즌 타일에 제품 넣고 빼기</small></button>
@@ -343,6 +385,23 @@ html,body{max-width:100%;overflow-x:clip}
     </div>
   </section>
 
+  <!-- 안 올린 신제품 -->
+  <section id="todo" class="hide">
+    <div class="card">
+      <h3>안 올린 신제품 <span class="note" style="font-weight:400">— ERP에 등록됐는데 사방넷(인터넷)에 아직 없는 제품, 최근 등록 순</span></h3>
+      <p class="nsum" id="nSum">목록 받는 중…</p>
+      <p class="note" id="nNote"></p>
+      <div class="nchips" id="nChips"></div>
+      <div class="row" style="margin-top:10px"><input id="nq" placeholder="품명, SPEC, 매입처로 거르기" enterkeyhint="search"><button class="sub small" id="nReload" style="white-space:nowrap">새로고침</button></div>
+    </div>
+    <div class="card" style="padding-top:8px">
+      <div class="nrow hd"><span></span><span>등록일</span><span>품명 · SPEC</span><span class="meta"><span>매입처</span><span>재고</span><span>최근 입고</span></span><span>상태</span><span></span></div>
+      <div id="nList"></div>
+      <p class="note" id="nEmpty"></p>
+    </div>
+    <div class="nbar hide" id="nBar"><b id="nBarT"></b><button class="go" id="nGo">한 상품으로 올리기</button><button class="sub" id="nClear">풀기</button></div>
+  </section>
+
   <!-- 작업 기록 -->
   <section id="log" class="hide">
     <div class="card">
@@ -365,7 +424,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 <script>
 'use strict';
-const BUILD = '261228163627';
+const BUILD = '261228175442';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -403,16 +462,18 @@ const idb = (() => {
 
 /* ── 화면 전환 ── */
 function show(name) {
-  ['login', 'home', 'detail', 'swap', 'log', 'cate'].forEach(s => $(s).classList.toggle('hide', s !== name));
+  ['login', 'home', 'detail', 'swap', 'log', 'cate', 'todo'].forEach(s => $(s).classList.toggle('hide', s !== name));
   $('bar').classList.toggle('hide', name === 'login');
-  $('back').classList.toggle('hide', ['detail', 'swap', 'log', 'cate'].indexOf(name) < 0);
-  $('barTitle').textContent = {detail: MODE === 'swap' ? '기존 상세 교체' : '신규 제품 올리기', swap: '상세 그림 바로 덮어쓰기', log: '작업 기록', cate: '카테고리 변경'}[name] || '다솔낚시분당 일터';
+  $('back').classList.toggle('hide', ['detail', 'swap', 'log', 'cate', 'todo'].indexOf(name) < 0);
+  document.querySelector('.wrap').classList.toggle('wide', name === 'todo');
+  $('barTitle').textContent = {detail: MODE === 'swap' ? '기존 상세 교체' : '신규 제품 올리기', swap: '상세 그림 바로 덮어쓰기', log: '작업 기록', cate: '카테고리 변경', todo: '안 올린 신제품'}[name] || '다솔낚시분당 일터';
   window.scrollTo(0, 0);
   if (name !== 'login') LS.set('screen', name);
   clearInterval(timer); timer = null;
   if (name === 'home') { refreshHome(); timer = setInterval(refreshHome, 30000); }
   if (name === 'swap') { renderPending(); loadSwapList(); timer = setInterval(pingPc, 20000); }
   if (name === 'log') loadLog();
+  if (name === 'todo') { todoRender(); todoLoad(); timer = setInterval(todoLoad, 60000); }
   if (name === 'cate') { cateOpen(); timer = setInterval(cateReqs, 8000); }
   if (name === 'detail') { applyMode(); ensureModel(); renderPending(); if (!$('paneList').classList.contains('hide')) loadJobs(); let tk = 0; timer = setInterval(() => { tk++; if (!$('paneList').classList.contains('hide')) loadJobs(); else if (tk % 3 === 0) pingPc(); }, 6000); }   // 진행 현황은 6초마다 새로 읽음
 }
@@ -470,11 +531,11 @@ async function runGo(ready) {
   const max = MODE === 'swap' ? MAXPICK_SWAP : MAXPICK, miss = [], bad = [];
   let n = 0;
   for (const s of g.specs) {
-    const i = P.S.indexOf(s);
-    if (i < 0) { miss.push(s); continue; }
+    const i = P.S.indexOf(s), nm = i >= 0 ? P.N[i] : (MODE !== 'swap' && g.names && g.names[s]) || '';
+    if (!nm) { miss.push(s); continue; }
     if (picks.length >= max) { bad.push(s); continue; }
     if (MODE === 'swap') { const st = swapState(s), cur = curModel(); if (!st.ok || (cur && !st.models.some(m => m.code === cur.code))) { bad.push(s); continue; } }
-    if (addPick({spec: s, name: P.N[i]}, false, true)) n++; else bad.push(s);
+    if (addPick(i >= 0 ? {spec: s, name: nm} : {spec: s, name: nm, manual: true}, false, true)) n++; else bad.push(s);
   }
   adding = false; renderShots(); renderDetailFiles(); saveDraft();
   let msg = '목록에서 고른 제품 ' + n + '개를 담았습니다.';
@@ -1499,6 +1560,109 @@ async function swapSend() {
 }
 function resetSwap() { swapPick(null); $('sq').value = ''; $('sHits').textContent = ''; $('sMemo').value = ''; }
 
+/* ── 안 올린 신제품: ERP 에 등록됐지만 사방넷코드가 없는 제품(작업 PC 가 ERP 자료로 만들어 서버에 올린 목록), 최근 등록 순 ──
+   상태는 서버가 늘 새로 줌: 일터에서 작업 중·완료된 것(busy), 직원이 "안 올림"으로 표시한 것(skip). 그 밖은 전부 "올려야 함". */
+const NW = {ver: '', at: '', head: {}, rows: [], by: {}, busy: {}, skip: {}, f: 'todo', stock: false, sel: {}, last: 0, loading: null, err: ''};
+function todoParse(text) {
+  const nl = text.indexOf('\n');
+  NW.head = JSON.parse(nl < 0 ? text : text.slice(0, nl));
+  NW.rows = (nl < 0 ? [] : text.slice(nl + 1).split('\n')).filter(l => l).map(l => { const c = l.split('\t'); return {spec: c[0], name: c[1], reg: c[2], qty: c[3] === '' ? null : Number(c[3]), sup: c[4], mod: c[5], tag: c[6], lin: c[7] || ''}; });
+  NW.by = {}; NW.rows.forEach(r => NW.by[r.spec] = r);
+}
+function todoLoad() {
+  if (NW.loading) return NW.loading;
+  NW.loading = idb.get('newlist').then(saved => {
+    if (saved && !NW.ver) { todoParse(saved.text); NW.ver = saved.ver; NW.at = saved.at; }
+    return call('hubNewData', [pin(), NW.ver], 60000).then(r => {
+      if (r.err) throw new Error(r.err);
+      NW.err = '';
+      if (r.none) { NW.ver = ''; NW.rows = []; NW.by = {}; NW.none = true; return; }
+      NW.none = false; NW.busy = r.busy || {}; NW.skip = r.skip || {}; NW.at = r.at; NW.last = Date.now();
+      if (!r.same) { todoParse(r.text); NW.ver = r.ver; return idb.set('newlist', {ver: r.ver, at: r.at, text: r.text}); }
+    });
+  }).catch(e => { NW.err = e.message; }).then(() => { NW.loading = null; todoTile(); if (!$('todo').classList.contains('hide')) todoRender(); });
+  return NW.loading;
+}
+/** 한 줄의 상태: todo(올려야 함) / busy(일터에서 작업 중) / done(일터에서 올림, ERP 자료 갱신 전) / skip(안 올리기로 표시) */
+function todoState(r) {
+  const b = NW.busy[r.spec], k = NW.skip[r.spec];
+  if (b) return b[0] === '완료' ? {k: 'done', t: '✅ 올림', s: (b[1] || '') + ' · 일터 완료(ERP 자료에 곧 반영)'} : {k: 'busy', t: '🔧 작업 중 · ' + (b[1] || ''), s: b[0] + ' · ' + b[2].slice(5)};
+  if (k) return {k: 'skip', t: '🚫 안 올림 · ' + (k[0] || ''), s: (k[2] ? k[2] + ' · ' : '') + k[1].slice(5)};
+  return {k: 'todo', t: '올려야 함', s: ''};
+}
+function todoCount() { const c = {todo: 0, busy: 0, done: 0, skip: 0, all: NW.rows.length, todoStock: 0}; NW.rows.forEach(r => { const k = todoState(r).k; c[k]++; if (k === 'todo' && r.qty > 0) c.todoStock++; }); return c; }
+/** 자료가 며칠 전 것인지(시간). 기준 시각을 못 읽으면 -1 */
+function todoAge() { const t = new Date(String(NW.at).replace(' ', 'T') + ':00+09:00').getTime(); return isNaN(t) ? -1 : (Date.now() - t) / 3600000; }
+function todoTile() {
+  const n = $('todoNum'), t = $('todoTile'), tile = $('goTodo');
+  if (NW.none) { n.textContent = '–'; t.textContent = '목록이 아직 없습니다(작업 PC 가 올려야 합니다)'; return; }
+  if (!NW.ver) { n.textContent = '?'; t.textContent = NW.err ? '목록을 받지 못했습니다 (' + NW.err + ')' : '확인 중…'; return; }
+  const c = todoCount(), age = todoAge();
+  n.textContent = c.todo; tile.classList.toggle('zero', c.todo === 0);
+  t.textContent = '올려야 할 것 ' + c.todo + '개(재고 있음 ' + c.todoStock + ') · 작업 중 ' + c.busy + ' · ERP ' + NW.at.slice(5) + ' 기준' + (age > 36 ? ' ⚠ ' + Math.floor(age / 24) + '일 전 자료' : '') + (NW.err ? ' · 지금은 연결 안 됨' : '');
+}
+function todoRender() {
+  const box = $('nList'); box.textContent = '';
+  if (NW.none || !NW.ver) { $('nSum').textContent = NW.none ? '목록이 아직 서버에 없습니다. 작업 PC 가 ERP 자료로 목록을 만들어 올려야 합니다. 팀장에게 알려 주세요.' : NW.err ? '목록을 받지 못했습니다. 인터넷 연결을 확인하고 새로고침을 눌러 주세요. (' + NW.err + ')' : '목록 받는 중…'; $('nNote').textContent = ''; $('nChips').textContent = ''; $('nEmpty').textContent = ''; $('nBar').classList.add('hide'); return; }
+  const c = todoCount(), h = NW.head, age = todoAge(), sum = $('nSum'); sum.textContent = '';
+  sum.appendChild(el('span', '', '올려야 할 것 ')); sum.appendChild(el('b', '', c.todo + '개')); sum.appendChild(el('span', '', ' (재고 있음 ' + c.todoStock + '개) · 작업 중 ' + c.busy + ' · 올림 ' + c.done + ' · 안 올림 ' + c.skip));
+  const nt = $('nNote'); nt.textContent = '';
+  nt.appendChild(el('span', age > 36 || age < 0 ? 'nstale' : '', 'ERP ' + (NW.at || '시각 기록 없음') + ' 기준' + (age > 36 ? ' — ⚠ ' + Math.floor(age / 24) + '일 전 자료입니다. 그 뒤에 등록·입고된 제품은 여기에 없습니다. 팀장에게 알려 주세요.' : '')));
+  nt.appendChild(el('span', '', ' · ' + (h.since || '') + ' 이후 ERP 등록 ' + Number(h.items || 0).toLocaleString() + '개 중 사방넷에 있는 것 ' + Number(h.onnet || 0).toLocaleString() + '개를 뺀 목록입니다' + (h.skip ? '(매입처 ' + h.skip + ' 제외)' : '') + '. 기준 시각 뒤에 등록한 제품은 다음 갱신 때 나옵니다.' + (NW.err ? ' 지금은 서버에 연결되지 않아 저장된 목록을 보여 줍니다(' + NW.err + ').' : '')));
+  const chips = $('nChips'); chips.textContent = '';
+  [['todo', '올려야 할 것 ' + c.todo], ['busy', '작업 중 ' + c.busy], ['done', '올림 ' + c.done], ['skip', '안 올림 ' + c.skip], ['all', '전체 ' + c.all]].forEach(x => { const b = el('button', 'nchip' + (NW.f === x[0] ? ' on' : ''), x[1]); b.onclick = () => { NW.f = x[0]; todoRender(); }; chips.appendChild(b); });
+  const lb = el('label', 'nchk'), cb = el('input'); cb.type = 'checkbox'; cb.checked = NW.stock; cb.onchange = () => { NW.stock = cb.checked; todoRender(); }; lb.appendChild(cb); lb.appendChild(el('span', '', '재고 있는 것만')); chips.appendChild(lb);
+  const q = nz($('nq').value);
+  const rows = NW.rows.filter(r => { const st = todoState(r).k; return (NW.f === 'all' || st === NW.f) && (!NW.stock || r.qty > 0) && (!q || nz(r.name + ' ' + r.spec + ' ' + r.sup).indexOf(q) >= 0); });
+  let mon = '';
+  rows.forEach(r => {
+    const m = r.reg.slice(0, 7);
+    if (m !== mon) { mon = m; box.appendChild(el('div', 'nmon', (m ? m.replace('-', '년 ') + '월 등록' : '등록일 없음') + ' · ' + rows.filter(x => x.reg.slice(0, 7) === m).length + '개')); }
+    const st = todoState(r), d = el('div', 'nrow' + (st.k === 'todo' ? '' : ' off'));
+    const ck = el('label'), ci = el('input'); ci.type = 'checkbox'; ci.checked = !!NW.sel[r.spec]; ci.disabled = st.k !== 'todo' && st.k !== 'skip'; ci.onchange = () => { if (ci.checked) NW.sel[r.spec] = 1; else delete NW.sel[r.spec]; todoBar(); }; ck.appendChild(ci); d.appendChild(ck);
+    const dd = el('span', 'd'); dd.appendChild(el('span', 'lb', '등록 ')); dd.appendChild(document.createTextNode(r.reg ? r.reg.slice(2) : '-')); d.appendChild(dd);
+    const nm = el('div', 'nm'); nm.appendChild(el('b', '', r.name)); nm.appendChild(el('code', '', 'SPEC ' + r.spec + (r.tag ? ' · ' + r.tag : '') + (r.mod ? ' · 모델 ' + r.mod + '(사방넷코드 없음)' : ''))); d.appendChild(nm);
+    const meta = el('span', 'meta');
+    const lab = (cls, l, v) => { const e = el('span', cls); e.appendChild(el('span', 'lb', l)); e.appendChild(document.createTextNode(v)); return e; };
+    meta.appendChild(lab('sup', '', r.sup || '(매입처 없음)'));
+    meta.appendChild(lab('q ' + (r.qty > 0 ? 'has' : 'no'), '재고 ', r.qty === null ? '기록 없음' : String(r.qty)));
+    meta.appendChild(lab('in', '입고 ', r.lin ? r.lin.slice(2) : '-'));
+    d.appendChild(meta);
+    const s = el('div', 'stt ' + st.k, st.t); if (st.s) s.appendChild(el('small', '', st.s)); d.appendChild(s);
+    const act = el('div', 'act');
+    if (st.k === 'todo') { const g = el('button', 'go', '올리기 ›'); g.onclick = () => todoGo([r.spec]); act.appendChild(g); const x = el('button', 'sub', '안 올림'); x.onclick = () => todoSkip(r, true); act.appendChild(x); }
+    else if (st.k === 'skip') { const g = el('button', 'sub', '되돌리기'); g.onclick = () => todoSkip(r, false); act.appendChild(g); }
+    d.appendChild(act); box.appendChild(d);
+  });
+  $('nEmpty').textContent = rows.length ? '' : NW.f === 'todo' && !q && !NW.stock ? '올려야 할 제품이 없습니다. 👍 (ERP ' + NW.at + ' 기준)' : '조건에 맞는 제품이 없습니다.';
+  todoBar();
+}
+function todoBar() {
+  const ids = Object.keys(NW.sel).filter(s => NW.by[s] && ['todo', 'skip'].indexOf(todoState(NW.by[s]).k) >= 0);
+  NW.sel = {}; ids.forEach(s => NW.sel[s] = 1);
+  $('nBar').classList.toggle('hide', !ids.length);
+  const bt = $('nBarT'); bt.textContent = ids.length + '개 고름'; bt.appendChild(el('small', '', ' — 색상·규격만 다른 한 상품의 옵션일 때만 같이 올려 주세요(최대 ' + MAXPICK + '개)'));
+}
+/** 고른 제품을 담은 채 "신규 제품 올리기"로(등록 순서가 빠른 것부터 = SPEC 작은 것부터 옵션 순서) */
+function todoGo(specs) {
+  specs = specs.slice().sort();
+  if (specs.length > MAXPICK) { alert('한 번에 담을 수 있는 옵션은 ' + MAXPICK + '개까지입니다. 지금 ' + specs.length + '개를 골랐습니다.'); return; }
+  const names = {}; specs.forEach(s => { if (NW.by[s]) names[s] = NW.by[s].name; });
+  NW.sel = {};
+  GO = {mode: 'new', specs: specs, names: names};
+  runGo(P ? Promise.resolve() : loadProducts(false));
+}
+function todoSkip(r, on) {
+  let memo = '';
+  if (on) { memo = prompt('"안 올림"으로 표시합니다. 목록의 "올려야 할 것"에서 빠지고, 누가 언제 표시했는지 남습니다.\n\n' + r.name + ' (SPEC ' + r.spec + ')\n\n이유를 적어 주세요. 예: 매장에서만 판매, 다른 상품의 구성품, 상품이 아님'); if (memo === null) return; }
+  else if (!confirm('"안 올림" 표시를 지우고 다시 "올려야 할 것"으로 되돌립니다.\n\n' + r.name)) return;
+  call('hubNewSkip', [pin(), who(), r.spec, r.name, on, memo.trim()]).then(x => {
+    if (x.err) { alert(x.err); return; }
+    if (on) NW.skip[r.spec] = [who(), new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' '), memo.trim()]; else delete NW.skip[r.spec];
+    toast(on ? '"안 올림"으로 표시했습니다.' : '되돌렸습니다.'); todoRender(); todoTile(); todoLoad();
+  }).catch(e => alert('연결하지 못했습니다. 표시되지 않았습니다. (' + e.message + ')'));
+}
+
 /* ── 작업 기록 ── */
 let LOGS = [];
 function loadLog() {
@@ -1714,6 +1878,7 @@ function cateReqs() {
 /* ── 홈 ── */
 function refreshHome() {
   renderPending();
+  if (Date.now() - NW.last > 120000) todoLoad(); else todoTile();
   call('hubLogin', [pin()]).then(r => {
     if (r.err) return;
     setPc(r.pc);
@@ -1734,6 +1899,11 @@ $('goSwap').onclick = () => openMake('swap');
 $('goOver').onclick = e => { e.preventDefault(); show('swap'); };
 $('goLog').onclick = () => show('log');
 $('goCate').onclick = () => show('cate');
+$('goTodo').onclick = () => show('todo');
+$('nReload').onclick = () => { NW.last = 0; $('nSum').textContent = '목록 받는 중…'; todoLoad(); };
+let nqT = null; $('nq').oninput = () => { clearTimeout(nqT); nqT = setTimeout(todoRender, 150); };
+$('nGo').onclick = () => todoGo(Object.keys(NW.sel));
+$('nClear').onclick = () => { NW.sel = {}; todoRender(); };
 let cqT = null; $('cq').oninput = () => { clearTimeout(cqT); cqT = setTimeout(cateHits, 150); };
 $('cScan').onclick = openScan; $('cSend').onclick = cateSend;
 $('cClear').onclick = () => { CT.want = {}; cateRender(); };
