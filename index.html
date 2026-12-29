@@ -424,7 +424,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 <script>
 'use strict';
-const BUILD = '261228175442';
+const BUILD = '261229132019';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -630,9 +630,9 @@ function ensureModel() {
 function applyMode() {
   const sw = MODE === 'swap';
   ['swapLead', 'mdlInfo', 'overLink'].forEach(k => $(k).classList.toggle('hide', !sw));
-  $('newBox').classList.toggle('hide', sw); $('useWebRow').classList.toggle('hide', !sw);
-  $('webT').textContent = sw ? '사진도 완성 그림도 없나요? 참고할 링크가 있나요?' : '참고할 링크가 있나요?';
-  $('webN').textContent = sw ? '사진이 없으면 제조사 자료로 새 상세를 만듭니다. 아래를 고르면 작업 PC가 이 제품의 바코드·품명으로 제조사 자료를 찾아 만듭니다. 참고할 링크(제조사 제품 페이지 등)를 넣으면 그 페이지를 먼저 봅니다. 사진을 찍은 요청에도 링크를 같이 넣을 수 있고, 링크를 어떻게 쓸지(예: 설명만 참고, 링크의 사진은 쓰지 않기)는 ③ 전달할 말에 적어 주세요.' : '제조사 제품 페이지 등 참고할 주소를 넣으면 작업 PC가 그 페이지를 봅니다. 링크를 어떻게 쓸지(예: 설명만 참고, 링크의 사진은 쓰지 않기)는 ③ 전달할 말에 적어 주세요.';
+  $('newBox').classList.toggle('hide', sw); $('useWebRow').classList.add('hide');   // 사진 없이 보내면 자동으로 검색 제작이라 체크 칸은 쓰지 않음(261229)
+  $('webT').textContent = '사진이 없나요? 참고할 링크가 있나요?';
+  $('webN').textContent = (sw ? '사진도 완성 그림도 없이 보내면 작업 PC가 이 제품의 바코드·품명으로 제조사 자료를 찾아 새 상세를 만듭니다.' : '사진 없이 보내도 됩니다. 그러면 작업 PC가 이 제품의 바코드·품명으로 제조사 자료를 찾아 대표이미지와 상세페이지를 만듭니다(자료를 못 찾으면 실패로 돌아옵니다).') + ' 참고할 링크(제조사 제품 페이지 등)를 넣으면 그 페이지를 먼저 봅니다. 사진을 찍은 요청에도 링크를 같이 넣을 수 있고, 링크를 어떻게 쓸지(예: 설명만 참고, 링크의 사진은 쓰지 않기)는 ③ 전달할 말에 적어 주세요.';
   $('findNote').textContent = sw ? '찾은 제품을 누르면 담깁니다. 한 번에 한 상품(같은 상세를 쓰는 옵션들)만 교체할 수 있습니다.' : '색상·규격이 여러 개인 제품은 옵션을 전부 눌러 담아 주세요(여러 개 선택).';
   $('asIsT').textContent = sw ? '이미 완성된 새 상세 그림이 있나요?' : '이미 괜찮은 상세페이지가 있나요?';
   $('asIsN').textContent = sw ? '제조사·공급처가 준 상세 그림이나 직접 만든 그림이 있으면 새로 만들지 않고 그 그림으로 교체합니다(이때는 사진을 찍지 않아도 됩니다). 그림 파일(jpg·png·gif)을 순서대로 골라 주세요. 최대 5개, 한 개 20MB까지.'
@@ -1209,11 +1209,11 @@ async function send() {
   const sw = MODE === 'swap', mdl = curModel();
   const links = refLinks();
   if (!links) return;
-  const web = sw && !shots.length && !dfiles.length && ($('useWeb').checked || links.length > 0);   // 사진·그림 없이: 바코드·품명 검색 / 참고 링크로 제작
-  if (!shots.length && !dfiles.length && !web) { toast(sw ? '② 사진을 찍거나, 완성 그림을 넣거나, "바코드로 검색하여 만들기"를 고르거나 참고할 링크를 넣어 주세요.' : '② 사진을 한 장 이상 찍거나, 그대로 쓸 상세 그림을 넣어 주세요.'); return; }
+  const web = !shots.length && !dfiles.length;   // 사진·그림 없이 보내면(신규·교체 모두) 작업 PC가 바코드·품명 검색 / 참고 링크로 제작. 보내기 전에 아래에서 한 번 되묻음(261229)
+  if (!sw && web && !confirm('사진 없이 보냅니다.\n\n작업 PC가 ' + (links.length ? '참고 링크 ' + links.length + '개와 ' : '') + '이 제품의 바코드·품명으로 제조사 자료를 찾아 대표이미지와 상세페이지를 만듭니다.\n같은 제품의 제조사 자료를 찾지 못하면 "실패"로 돌아오니, 그때는 사진을 찍어 다시 보내 주세요.\n\n보낼까요?')) return;
   if (sw && !mdl) { alert('교체할 상품을 확인하지 못했습니다. 제품을 다시 골라 주세요.'); return; }
   if (sw && picks.some(p => mdl.specs.indexOf(p.spec) < 0)) { alert('담은 제품 중에 다른 상품의 제품이 있습니다. 빼고 다시 보내 주세요.'); return; }
-  if (!sw && !shots.length && !confirm('사진 없이 상세 그림만 보냅니다. 대표이미지는 상세 그림에서 잘라 만들게 됩니다. 이대로 보낼까요?')) return;
+  if (!sw && !web && !shots.length && !confirm('사진 없이 상세 그림만 보냅니다. 대표이미지는 상세 그림에서 잘라 만들게 됩니다. 이대로 보낼까요?')) return;
   if (sw && !confirm('기존 상세 교체 요청을 보냅니다.\n\n상품: ' + mdl.name + '\n사방넷코드: ' + mdl.sab + '\n담은 옵션: ' + picks.length + '개 (상품 전체 ' + mdl.specs.length + '개)\n' + (dfiles.length ? '올린 그림 ' + dfiles.length + '장을 새 상세로 씁니다.' : web ? '사진 없이, 작업 PC가 ' + (links.length ? '참고 링크 ' + links.length + '개와 ' : '') + '바코드·품명 검색으로 제조사 자료를 찾아 새 상세를 만듭니다.' : '사진 ' + shots.length + '장으로 새 상세를 만듭니다.' + (links.length ? ' (참고 링크 ' + links.length + '개 같이 전달)' : '')) + '\n\n보낼까요?')) return;
   renderShots();
   const multi = picks.length > 1, first = picks[0];
