@@ -246,6 +246,7 @@ html,body{max-width:100%;overflow-x:clip}
       <button class="tile" id="goSwap"><div class="pic g1">↻</div><span>기존 상세 교체</span><small>판매 중인 제품의 상세를 새로 만들어 교체</small></button>
       <button class="tile" id="goCate"><div class="pic g3">▦</div><span>카테고리 변경</span><small>쇼핑몰 분류·시즌 타일에 제품 넣고 빼기</small></button>
       <button class="tile" id="goLog"><div class="pic g2">☰</div><span>작업 기록</span><small>누가 · 언제 · 무엇을</small></button>
+      <a class="tile" href="https://docs.google.com/spreadsheets/d/1EhkX79RxaPEtsEtpVg-a7lnJljNu6IT_voKw1ov8Gb8/edit?gid=1274526036#gid=1274526036" target="_blank" rel="noopener"><div class="pic g1">▤</div><span>신제품 시트 (구글)</span><small>최근 2달 신제품 · 사방넷 등록 여부 · PC용</small></a>
       <a class="tile" href="https://prcjw2-afk.github.io/tteokbap-map/"><div class="pic" style="background-image:url(tile-bait.jpg)"></div><span>이세계 떡밥창고</span><small>떡밥 위치 찾기·챙기기</small></a>
     </div>
     <div class="card pending hide" id="homePending"></div>
@@ -391,6 +392,7 @@ html,body{max-width:100%;overflow-x:clip}
       <h3>안 올린 신제품 <span class="note" style="font-weight:400">— ERP에 등록됐는데 사방넷(인터넷)에 아직 없는 제품, 최근 등록 순</span></h3>
       <p class="nsum" id="nSum">목록 받는 중…</p>
       <p class="note" id="nNote"></p>
+      <p class="note">PC에서는 구글 시트가 보기 편합니다(올린 것도 같이 보이고 담당자·메모를 적을 수 있음): <a href="https://docs.google.com/spreadsheets/d/1EhkX79RxaPEtsEtpVg-a7lnJljNu6IT_voKw1ov8Gb8/edit?gid=1274526036#gid=1274526036" target="_blank" rel="noopener" style="font-weight:700">신제품_사방넷 시트 열기 ›</a></p>
       <div class="nchips" id="nChips"></div>
       <div class="row" style="margin-top:10px"><input id="nq" placeholder="품명, SPEC, 매입처로 거르기" enterkeyhint="search"><button class="sub small" id="nReload" style="white-space:nowrap">새로고침</button></div>
     </div>
@@ -424,7 +426,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 <script>
 'use strict';
-const BUILD = '261229132019';
+const BUILD = '261229160600';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
