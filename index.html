@@ -217,6 +217,48 @@ html,body{max-width:100%;overflow-x:clip}
  .nrow .stt{width:100%;padding-left:38px}.nrow .stt small{display:inline;margin-left:6px}
  .nrow .act{width:100%;padding-left:38px;justify-content:flex-start;margin-top:4px}
 }
+/* 연차 달력 */
+.tile .pic.g4{background:linear-gradient(135deg,#f7a8b8,#a9c0f5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px}
+.lvme{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lvme b{flex:1;font-size:17px;min-width:90px}
+.lvdot{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);flex:none;display:inline-block}
+.lvdot.none{border:2px dashed #b9b29f;background:#fff}
+.lvpal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.lvpal button{height:56px;border-radius:12px;color:#1c2430;font-size:12.5px;font-weight:700;padding:2px 4px;border:2.5px solid transparent;overflow:hidden;line-height:1.25}
+.lvpal button.me{border-color:var(--navy)}
+.lvpal button.taken{opacity:.5;cursor:not-allowed;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 6px,transparent 6px 12px)}
+.lvleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lvchip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;font-size:13.5px;font-weight:700;color:#1c2430}
+.lvchip.me{outline:2px solid var(--navy);outline-offset:1px}
+.lvcal{padding:10px 8px}
+.lvhead{display:flex;gap:6px;align-items:center;margin:2px 4px 10px;flex-wrap:wrap}
+.lvhead b{font-size:19px;flex:1;white-space:nowrap}
+.lvdow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12.5px;color:var(--sub);font-weight:700;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.lvdow span:first-child{color:#d14343}.lvdow span:last-child{color:#2563eb}
+.lvw{--dh:28px;--bh:20px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;border-bottom:1px solid var(--line);min-height:84px}
+.lvday{cursor:pointer;text-align:center;padding-top:3px;font-size:13.5px;font-weight:600;min-width:0}
+.lvday .n{display:inline-block;min-width:24px;height:24px;line-height:24px;border-radius:50%}
+.lvday.sun .n{color:#d14343}.lvday.sat .n{color:#2563eb}
+.lvday.out .n{opacity:.35}
+.lvday.today .n{background:var(--navy);color:#fff}
+.lvday:hover{background:#f7f5ee}
+.lvbar{position:relative;z-index:1;margin:0 2px;border-radius:5px;padding:0 5px;font-size:12px;font-weight:700;line-height:var(--bh);height:var(--bh);overflow:hidden;white-space:nowrap;color:#1c2430;cursor:pointer;min-width:0}
+.lvbar.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.lvbar.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.lvit{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.lvit i{width:14px;height:14px;border-radius:50%;flex:none;margin-top:4px;border:1px solid rgba(0,0,0,.1)}
+.lvit .t{flex:1;min-width:0;overflow-wrap:anywhere}.lvit .t small{display:block;color:var(--sub)}
+.lvit button{flex:none;padding:6px 10px}
+#lvDlg{position:fixed;inset:0;z-index:30;background:rgba(10,14,20,.55);display:flex;align-items:flex-end;justify-content:center}
+#lvDlg .box{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+#lvDlg h3{margin:0 0 10px;font-size:17px}
+#lvDlg label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:10px 0 4px}
+#lvDlg .row{margin-top:14px}#lvDlg .row button{flex:1}
+#lvDlg .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:861px){
+ .lvw{--dh:32px;--bh:24px;min-height:118px}.lvbar{font-size:13.5px;padding:0 8px}.lvday{font-size:15px}
+ .lvpal{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #lvDlg{align-items:center}#lvDlg .box{border-radius:18px}
+}
 </style>
 </head>
 <body>
@@ -248,6 +290,7 @@ html,body{max-width:100%;overflow-x:clip}
       <button class="tile" id="goSwap"><div class="pic g1">↻</div><span>기존 상세 교체</span><small>판매 중인 제품의 상세를 새로 만들어 교체</small></button>
       <button class="tile" id="goCate"><div class="pic g3">▦</div><span>카테고리 변경</span><small>쇼핑몰 분류·시즌 타일에 제품 넣고 빼기</small></button>
       <button class="tile" id="goKw"><div class="pic g3">＃</div><span>검색키워드 추가</span><small>자사몰·스마트스토어 검색어에 낱말 넣기</small></button>
+      <button class="tile" id="goLeave"><div class="pic g4">🗓</div><span>연차</span><small id="lvTile">연차 달력 · 내 연차 넣기</small></button>
       <button class="tile" id="goLog"><div class="pic g2">☰</div><span>작업 기록</span><small>누가 · 언제 · 무엇을</small></button>
       <a class="tile" href="https://docs.google.com/spreadsheets/d/1EhkX79RxaPEtsEtpVg-a7lnJljNu6IT_voKw1ov8Gb8/edit?gid=1274526036#gid=1274526036" target="_blank" rel="noopener"><div class="pic g1">▤</div><span>신제품 시트 (구글)</span><small>최근 2달 신제품 · 사방넷 등록 여부 · PC용</small></a>
       <a class="tile" href="https://prcjw2-afk.github.io/tteokbap-map/"><div class="pic" style="background-image:url(tile-bait.jpg)"></div><span>이세계 떡밥창고</span><small>떡밥 위치 찾기·챙기기</small></a>
@@ -259,7 +302,7 @@ html,body{max-width:100%;overflow-x:clip}
       <div class="row" style="margin-top:8px"><button class="sub small" id="syncBtn">ERP 자료 새로고침 요청</button><button class="sub small" id="reloadProd">목록 다시 받기</button></div>
       <p class="note" id="syncInfo"></p>
     </div>
-    <p class="note" style="text-align:center;margin-top:18px"><a href="#" id="logout" style="color:var(--sub)">이름·비밀번호 바꾸기</a> · <span id="ver"></span></p>
+    <p class="note" style="text-align:center;margin-top:18px"><a href="#" id="rename" style="color:var(--sub)">이름 바꾸기</a> · <a href="#" id="logout" style="color:var(--sub)">이름·비밀번호 다시 넣기</a> · <span id="ver"></span></p>
   </section>
 
   <!-- 대표이미지·상세페이지 -->
@@ -436,6 +479,24 @@ html,body{max-width:100%;overflow-x:clip}
     <div class="nbar hide" id="nBar"><b id="nBarT"></b><button class="go" id="nGo">한 상품으로 올리기</button><button class="sub" id="nClear">풀기</button></div>
   </section>
 
+  <!-- 연차 달력 -->
+  <section id="leave" class="hide">
+    <div class="card">
+      <div class="lvme"><span class="lvdot none" id="lvMyDot"></span><b id="lvMyName"></b><button class="sub small" id="lvColorBtn">내 색 고르기</button><button class="sub small" id="lvNameBtn">이름 바꾸기</button></div>
+      <div class="lvpal hide" id="lvPal"></div>
+      <p class="note hide" id="lvPalNote">빗금 친 색은 다른 분이 고른 색이라 고를 수 없습니다. 내 색은 언제든 바꿀 수 있고, 바꾸면 넣어 둔 연차도 새 색으로 보입니다.</p>
+      <div class="lvleg" id="lvLegend"></div>
+      <p class="note" id="lvInfo">연차 자료 받는 중…</p>
+    </div>
+    <div class="card lvcal">
+      <div class="lvhead"><button class="sub small" id="lvPrev" aria-label="이전 달">‹</button><b id="lvTitle"></b><button class="sub small" id="lvNext" aria-label="다음 달">›</button><button class="sub small" id="lvNow">오늘</button><button class="go small" id="lvAdd">＋ 연차 넣기</button></div>
+      <div class="lvdow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div id="lvGrid"></div>
+      <p class="note" style="margin:8px 4px 0">날짜를 누르면 그날 쉬는 사람과 메모가 보이고, 그 자리에서 내 연차를 넣을 수 있습니다. 지난달 연차는 고치거나 지울 수 없습니다.</p>
+    </div>
+    <div class="card"><h3 id="lvListT"></h3><div id="lvList"></div></div>
+  </section>
+
   <!-- 작업 기록 -->
   <section id="log" class="hide">
     <div class="card">
@@ -453,12 +514,13 @@ html,body{max-width:100%;overflow-x:clip}
   <div class="row"><button class="sub" id="bgBtn">배경 바꿔 보기</button><button class="warn" id="delShot">지우고 다시 찍기</button><button id="closeView">좋음 · 닫기</button></div></div>
   <div id="editBtns" class="hide"><div class="row"><button class="sub" id="edUndo">↩ 되돌리기</button><button class="sub" id="edBig">큰 덩어리만 남기기</button></div>
   <div class="row"><button class="sub" id="edSize">붓: 보통</button><button class="sub" id="edCancel">취소</button><button id="edDone">지우기 끝</button></div></div></div>
+<div id="lvDlg" class="hide"><div class="box" id="lvBox"></div></div>
 <div id="scan"><div id="scanMsg"></div><div id="reader"></div><button id="scanClose">닫기</button></div>
 <div id="busy" class="hide"><div style="width:100%;max-width:420px"><b id="busyT"></b><div class="barw"><i id="busyBar"></i></div><p id="busyM"></p><p id="busyS" style="opacity:.8;font-size:13px"></p><button id="busyBtn" class="hide" style="margin-top:14px;background:#fff;color:#000"></button></div></div>
 
 <script>
 'use strict';
-const BUILD = '261230114901';
+const BUILD = '261230135308';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -496,17 +558,19 @@ const idb = (() => {
 
 /* ── 화면 전환 ── */
 function show(name) {
-  ['login', 'home', 'detail', 'swap', 'log', 'cate', 'kw', 'todo'].forEach(s => $(s).classList.toggle('hide', s !== name));
+  ['login', 'home', 'detail', 'swap', 'log', 'cate', 'kw', 'todo', 'leave'].forEach(s => $(s).classList.toggle('hide', s !== name));
   $('bar').classList.toggle('hide', name === 'login');
-  $('back').classList.toggle('hide', ['detail', 'swap', 'log', 'cate', 'kw', 'todo'].indexOf(name) < 0);
-  document.querySelector('.wrap').classList.toggle('wide', name === 'todo');
-  $('barTitle').textContent = {detail: MODE === 'swap' ? '기존 상세 교체' : '신규 제품 올리기', swap: '상세 그림 바로 덮어쓰기', log: '작업 기록', cate: '카테고리 변경', kw: '검색키워드 추가', todo: '안 올린 신제품'}[name] || '다솔낚시분당 일터';
+  $('back').classList.toggle('hide', ['detail', 'swap', 'log', 'cate', 'kw', 'todo', 'leave'].indexOf(name) < 0);
+  document.querySelector('.wrap').classList.toggle('wide', name === 'todo' || name === 'leave');
+  $('barTitle').textContent = {detail: MODE === 'swap' ? '기존 상세 교체' : '신규 제품 올리기', swap: '상세 그림 바로 덮어쓰기', log: '작업 기록', cate: '카테고리 변경', kw: '검색키워드 추가', todo: '안 올린 신제품', leave: '연차'}[name] || '다솔낚시분당 일터';
   window.scrollTo(0, 0);
   if (name !== 'login') LS.set('screen', name);
   clearInterval(timer); timer = null;
   if (name === 'home') { refreshHome(); timer = setInterval(refreshHome, 30000); }
   if (name === 'swap') { renderPending(); loadSwapList(); timer = setInterval(pingPc, 20000); }
   if (name === 'log') loadLog();
+  if (name === 'leave') { lvRender(); lvLoad(); timer = setInterval(lvLoad, 30000); }
+  if (name !== 'leave') lvClose();
   if (name === 'todo') { todoRender(); todoLoad(); timer = setInterval(todoLoad, 60000); }
   if (name === 'cate') { cateOpen(); timer = setInterval(cateReqs, 8000); }
   if (name === 'kw') { kwOpen(); timer = setInterval(kwReqs, 8000); }
@@ -2051,10 +2115,172 @@ function kwReqs() {
   }).catch(() => {});
 }
 
+/* ── 연차 달력: 누구나 보고, 로그인한 이름으로만 넣음. 시간대 없이 시작·끝 날짜와 메모. 색은 사람마다 하나(남이 고른 색은 못 고름).
+      시작일이 지난달 이전인 연차는 잠김(고치기·지우기 불가). 규칙은 서버(Hub.gs 연차 부분)가 다시 확인합니다. ── */
+const LV = {today: '', pal: [], colors: {}, rows: [], y: 0, m: 0, last: 0, ok: false, palOpen: false, busy: false};
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const lvMe = () => who().replace(/\s+/g, ' ').trim().slice(0, 20);
+const lvIso = t => new Date(t).toISOString().slice(0, 10);
+const lvT = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const lvToday = () => LV.today || (d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date());
+const lvFirst = () => lvToday().slice(0, 8) + '01';
+const lvLocked = r => r.s < lvFirst();
+const lvMd = s => (+s.slice(0, 4) !== LV.y ? s.slice(2, 4) + '년 ' : '') + (+s.slice(5, 7)) + '/' + (+s.slice(8, 10)) + '(' + DOW[new Date(lvT(s)).getUTCDay()] + ')';
+const lvSpan = r => r.s === r.e ? lvMd(r.s) : lvMd(r.s) + ' ~ ' + lvMd(r.e) + ' · ' + ((lvT(r.e) - lvT(r.s)) / 864e5 + 1) + '일간';
+const lvColor = n => LV.colors[n] || '#E4E1D8';
+function lvLoad() {
+  return call('hubLvData', [pin()]).then(r => {
+    if (r.err) { $('lvInfo').textContent = r.err; return; }
+    LV.today = r.today; LV.pal = r.pal; LV.colors = {}; r.colors.forEach(c => LV.colors[c[0]] = c[1]);
+    LV.rows = r.rows.map(x => ({id: x[0], name: x[1], s: x[2], e: x[3], memo: x[4]}));
+    LV.last = Date.now(); LV.ok = true; $('lvInfo').textContent = '';
+    lvRender(); lvTile();
+  }).catch(e => { $('lvInfo').textContent = '연차 자료를 받지 못했습니다. 인터넷을 확인해 주세요. (' + e.message + ')' + (LV.ok ? ' 아래는 ' + new Date(LV.last).toTimeString().slice(0, 5) + ' 에 받은 내용입니다.' : ''); });
+}
+function lvTile() {
+  if (!LV.ok) { $('lvTile').textContent = '연차 달력 · 내 연차 넣기'; return; }
+  const t = lvToday(), off = LV.rows.filter(r => r.s <= t && r.e >= t).map(r => r.name).filter((n, i, a) => a.indexOf(n) === i);
+  $('lvTile').textContent = off.length ? '오늘 쉼: ' + off.join(', ') : '오늘 쉬는 사람 없음';
+}
+function lvItem(r, btn) {
+  const d = el('div', 'lvit'), i = el('i'), t = el('div', 't'); i.style.background = lvColor(r.name);
+  t.appendChild(el('b', '', r.name)); t.appendChild(document.createTextNode(' · ' + lvSpan(r) + (lvLocked(r) ? ' 🔒' : '')));
+  if (r.memo) t.appendChild(el('small', '', r.memo));
+  d.appendChild(i); d.appendChild(t);
+  if (btn && r.name === lvMe() && !lvLocked(r)) { const b = el('button', 'sub small', '고치기'); b.onclick = () => lvForm(r); d.appendChild(b); }
+  return d;
+}
+function lvRender() {
+  if (!LV.y) { const t = lvToday(); LV.y = +t.slice(0, 4); LV.m = +t.slice(5, 7) - 1; }
+  const me = lvMe(), mine = LV.colors[me] || '';
+  const dot = $('lvMyDot'); dot.className = 'lvdot' + (mine ? '' : ' none'); dot.style.background = mine;
+  $('lvMyName').textContent = me + ' 님';
+  $('lvColorBtn').textContent = LV.palOpen ? '색 고르기 닫기' : mine ? '내 색 바꾸기' : '내 색 고르기';
+  $('lvColorBtn').className = (mine || LV.palOpen ? 'sub' : 'go') + ' small';
+  const pal = $('lvPal'); pal.classList.toggle('hide', !LV.palOpen); $('lvPalNote').classList.toggle('hide', !LV.palOpen); pal.textContent = '';
+  if (LV.palOpen) {
+    const owner = {}; Object.keys(LV.colors).forEach(n => owner[LV.colors[n]] = n);
+    LV.pal.forEach(c => {
+      const o = owner[c], b = el('button', o === me ? 'me' : o ? 'taken' : '', o === me ? '✓ 내 색' : o || '');
+      b.style.backgroundColor = c; b.disabled = (!!o && o !== me) || LV.busy; b.onclick = () => lvPick(c); pal.appendChild(b);
+    });
+    if (!LV.pal.length) pal.appendChild(el('p', 'note', '색 목록을 아직 받지 못했습니다.'));
+  }
+  const leg = $('lvLegend'); leg.textContent = '';
+  Object.keys(LV.colors).sort((a, b) => a === me ? -1 : b === me ? 1 : a.localeCompare(b, 'ko')).forEach(n => { const c = el('span', 'lvchip' + (n === me ? ' me' : ''), n); c.style.background = LV.colors[n]; leg.appendChild(c); });
+  if (LV.ok && !Object.keys(LV.colors).length) leg.appendChild(el('span', 'note', '아직 색을 고른 사람이 없습니다.'));
+  $('lvTitle').textContent = LV.y + '년 ' + (LV.m + 1) + '월';
+  const g = $('lvGrid'); g.textContent = '';
+  const first = Date.UTC(LV.y, LV.m, 1), start = first - new Date(first).getUTCDay() * 864e5, last = Date.UTC(LV.y, LV.m + 1, 0), today = lvToday();
+  for (let w = start; w <= last; w += 7 * 864e5) {
+    const days = []; for (let i = 0; i < 7; i++) days.push(lvIso(w + i * 864e5));
+    const es = LV.rows.filter(r => r.s <= days[6] && r.e >= days[0]).sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : a.e > b.e ? -1 : a.e < b.e ? 1 : a.name.localeCompare(b.name, 'ko'));
+    const lanes = [], put = [];
+    es.forEach(r => { const a = r.s < days[0] ? 0 : days.indexOf(r.s), b = r.e > days[6] ? 6 : days.indexOf(r.e); let l = 0; while (lanes[l] != null && lanes[l] >= a) l++; lanes[l] = b; put.push({r, a, b, l}); });
+    const row = el('div', 'lvw'); row.style.gridTemplateRows = 'var(--dh) repeat(' + Math.max(lanes.length, 1) + ', var(--bh)) 4px';
+    days.forEach((d, i) => {
+      const c = el('div', 'lvday' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + (+d.slice(5, 7) - 1 !== LV.m ? ' out' : '') + (d === today ? ' today' : ''));
+      c.style.gridColumn = String(i + 1); c.style.gridRow = '1 / -1'; c.dataset.d = d; c.appendChild(el('span', 'n', String(+d.slice(8, 10)))); c.onclick = () => lvDay(d); row.appendChild(c);
+    });
+    put.forEach(p => {
+      const b = el('div', 'lvbar' + (p.r.s < days[0] ? ' cl' : '') + (p.r.e > days[6] ? ' cr' : ''), p.r.name + (p.r.memo ? ' ' + p.r.memo : ''));
+      b.style.gridColumn = (p.a + 1) + ' / ' + (p.b + 2); b.style.gridRow = String(p.l + 2); b.style.background = lvColor(p.r.name);
+      b.title = p.r.name + ' · ' + lvSpan(p.r) + (p.r.memo ? ' · ' + p.r.memo : ''); b.onclick = () => lvView(p.r); row.appendChild(b);
+    });
+    g.appendChild(row);
+  }
+  const a = lvIso(first), z = lvIso(last), list = LV.rows.filter(r => r.s <= z && r.e >= a).sort((x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : x.name.localeCompare(y.name, 'ko'));
+  $('lvListT').textContent = (LV.m + 1) + '월 연차 ' + list.length + '건';
+  const box = $('lvList'); box.textContent = '';
+  if (!list.length) box.appendChild(el('p', 'note', LV.ok ? '이 달에 넣은 연차가 없습니다.' : ''));
+  list.forEach(r => box.appendChild(lvItem(r, true)));
+}
+function lvOpen(title, build) { const box = $('lvBox'); box.textContent = ''; box.appendChild(el('h3', '', title)); build(box); $('lvDlg').classList.remove('hide'); }
+function lvClose() { $('lvDlg').classList.add('hide'); }
+function lvBtns(box, list) { const row = el('div', 'row'); list.forEach(x => { if (!x) return; const b = el('button', x[1], x[0]); b.onclick = x[2]; row.appendChild(b); }); box.appendChild(row); return row; }
+function lvDay(d) {
+  const list = LV.rows.filter(r => r.s <= d && r.e >= d).sort((x, y) => x.name.localeCompare(y.name, 'ko'));
+  lvOpen(+d.slice(0, 4) + '년 ' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일 (' + DOW[new Date(lvT(d)).getUTCDay()] + ')', box => {
+    if (!list.length) box.appendChild(el('p', 'note', '이날 쉬는 사람이 없습니다.'));
+    list.forEach(r => box.appendChild(lvItem(r, true)));
+    const past = d < lvFirst();
+    if (past) box.appendChild(el('p', 'note', '지난달 날짜에는 연차를 넣을 수 없습니다.'));
+    lvBtns(box, [past ? null : ['이날 연차 넣기', 'go', () => lvForm(null, d)], ['닫기', 'sub', lvClose]]);
+  });
+}
+function lvView(r) {
+  if (r.name === lvMe() && !lvLocked(r)) { lvForm(r); return; }
+  lvOpen('연차', box => {
+    box.appendChild(lvItem(r, false));
+    box.appendChild(el('p', 'note', lvLocked(r) ? '지난달 연차라 고치거나 지울 수 없습니다.' : '다른 분이 넣은 연차라 볼 수만 있습니다.'));
+    lvBtns(box, [['닫기', 'sub', lvClose]]);
+  });
+}
+function lvForm(r, d) {
+  const me = lvMe();
+  if (!LV.ok) { toast('연차 자료를 아직 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 3500); return; }
+  if (!LV.colors[me]) { lvClose(); LV.palOpen = true; lvRender(); window.scrollTo(0, 0); toast('먼저 내 색을 골라 주세요.', 3500); return; }
+  const first = lvFirst(), viewed = lvIso(Date.UTC(LV.y, LV.m, 1));
+  const s0 = r ? r.s : d && d >= first ? d : viewed > first ? viewed : lvToday();
+  lvOpen(r ? '내 연차 고치기' : '연차 넣기', box => {
+    const nm = el('div', 'lvit'), i = el('i'); i.style.background = lvColor(me); nm.appendChild(i); const t = el('div', 't'); t.appendChild(el('b', '', me)); t.appendChild(el('small', '', '로그인한 이름으로 들어갑니다.')); nm.appendChild(t); box.appendChild(nm);
+    const two = el('div', 'two'), c1 = el('div'), c2 = el('div'), is = el('input'), ie = el('input'), im = el('input');
+    is.type = ie.type = 'date'; is.min = ie.min = first; is.max = ie.max = '2040-12-31'; is.value = s0; ie.value = r ? r.e : s0; is.id = 'lvS'; ie.id = 'lvE'; im.id = 'lvM';
+    is.onchange = () => { if (is.value && (!ie.value || ie.value < is.value)) ie.value = is.value; };
+    c1.appendChild(el('label', '', '시작하는 날')); c1.appendChild(is); c2.appendChild(el('label', '', '끝나는 날')); c2.appendChild(ie); two.appendChild(c1); two.appendChild(c2); box.appendChild(two);
+    box.appendChild(el('label', '', '메모 (모두에게 보입니다)')); im.maxLength = 100; im.placeholder = '예: 가족 여행, 병원'; im.value = r ? r.memo : ''; box.appendChild(im);
+    const msg = el('p', 'note'); msg.style.color = 'var(--bad)'; box.appendChild(msg);
+    const go = (fn, args, okMsg, jump) => {
+      if (LV.busy) return; LV.busy = true; row.querySelectorAll('button').forEach(b => b.disabled = true); msg.textContent = '';
+      call(fn, args).then(x => {
+        LV.busy = false; row.querySelectorAll('button').forEach(b => b.disabled = false);
+        if (x.err) { msg.textContent = x.err; lvLoad(); return; }
+        if (jump) { LV.y = +jump.slice(0, 4); LV.m = +jump.slice(5, 7) - 1; }
+        lvClose(); toast(okMsg); lvLoad();
+      }).catch(e => { LV.busy = false; row.querySelectorAll('button').forEach(b => b.disabled = false); msg.textContent = '연결하지 못했습니다. 저장되지 않았습니다. 다시 눌러 주세요. (' + e.message + ')'; });
+    };
+    const row = lvBtns(box, [
+      [r ? '고친 내용 저장' : '저장', 'go', () => {
+        const s = is.value, e = ie.value;
+        if (!s || !e) { msg.textContent = '시작하는 날과 끝나는 날을 골라 주세요.'; return; }
+        if (e < s) { msg.textContent = '끝나는 날이 시작하는 날보다 앞입니다.'; return; }
+        if (s < first) { msg.textContent = '지난달 날짜로는 넣거나 고칠 수 없습니다.'; return; }
+        go('hubLvSave', [pin(), me, r ? r.id : '', s, e, im.value], r ? '연차를 고쳤습니다.' : '연차를 넣었습니다.', s);
+      }],
+      r ? ['지우기', 'warn', () => { if (confirm('이 연차를 지울까요?\n\n' + lvSpan(r) + (r.memo ? '\n' + r.memo : ''))) go('hubLvDel', [pin(), me, r.id], '연차를 지웠습니다.'); }] : null,
+      ['취소', 'sub', lvClose]]);
+  });
+}
+function lvPick(c) {
+  const me = lvMe();
+  if (LV.busy || LV.colors[me] === c) { LV.palOpen = false; lvRender(); return; }
+  LV.busy = true; lvRender();
+  call('hubLvColor', [pin(), me, c]).then(r => {
+    LV.busy = false;
+    if (r.err) { alert(r.err); lvRender(); lvLoad(); return; }
+    LV.colors[me] = c; LV.palOpen = false; lvRender(); toast('내 색을 정했습니다.'); lvLoad();
+  }).catch(e => { LV.busy = false; lvRender(); alert('연결하지 못했습니다. 색이 정해지지 않았습니다. (' + e.message + ')'); });
+}
+function lvRename() {
+  const old = who(), v = prompt('바꿀 이름을 적어 주세요.\n\n넣어 둔 연차와 내 색도 새 이름으로 같이 바뀝니다.', old);
+  if (v == null) return;
+  const nw = v.replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (!nw) { toast('이름을 적어 주세요.'); return; }
+  if (nw === old) return;
+  call('hubLvRename', [pin(), old, nw]).then(r => {
+    if (r.err) { alert(r.err); return; }
+    LS.set('who', nw); $('who').value = nw;
+    $('hello').textContent = nw + (ROLE === 'lead' ? ' 팀장' : '') + ' 님, 안녕하세요';
+    toast('이름을 "' + nw + '"(으)로 바꿨습니다.' + (r.moved ? ' 연차 ' + r.moved + '건도 같이 옮겼습니다.' : ''), 4000);
+    lvRender(); lvLoad();
+  }).catch(e => alert('연결하지 못해 이름을 바꾸지 못했습니다. (' + e.message + ')'));
+}
+
 /* ── 홈 ── */
 function refreshHome() {
   renderPending();
   if (Date.now() - NW.last > 120000) todoLoad(); else todoTile();
+  if (Date.now() - LV.last > 300000) lvLoad(); else lvTile();
   call('hubLogin', [pin()]).then(r => {
     if (r.err) return;
     setPc(r.pc);
@@ -2074,6 +2300,15 @@ $('goDetail').onclick = () => openMake('new');
 $('goSwap').onclick = () => openMake('swap');
 $('goOver').onclick = e => { e.preventDefault(); show('swap'); };
 $('goLog').onclick = () => show('log');
+$('goLeave').onclick = () => show('leave');
+$('rename').onclick = e => { e.preventDefault(); lvRename(); };
+$('lvNameBtn').onclick = lvRename;
+$('lvColorBtn').onclick = () => { if (!LV.ok) { toast('연차 자료를 아직 받지 못했습니다.'); return; } LV.palOpen = !LV.palOpen; lvRender(); };
+$('lvPrev').onclick = () => { if (--LV.m < 0) { LV.m = 11; LV.y--; } lvRender(); };
+$('lvNext').onclick = () => { if (++LV.m > 11) { LV.m = 0; LV.y++; } lvRender(); };
+$('lvNow').onclick = () => { LV.y = 0; lvRender(); };
+$('lvAdd').onclick = () => lvForm(null);
+$('lvDlg').onclick = e => { if (e.target === $('lvDlg')) lvClose(); };
 $('goCate').onclick = () => show('cate');
 $('goKw').onclick = () => show('kw');
 let kqT = null; $('kq').oninput = () => { clearTimeout(kqT); kqT = setTimeout(kwHits, 150); };
