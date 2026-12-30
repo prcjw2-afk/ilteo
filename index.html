@@ -34,7 +34,8 @@ header.bar button{background:rgba(255,255,255,.14);padding:8px 12px;font-size:14
 .hero h1{margin:0;font-size:24px}.hero p{margin:4px 0 0;font-size:14px;opacity:.9}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .tile{background:var(--card);border-radius:18px;padding:0;overflow:hidden;color:var(--ink);text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.06);display:block;text-decoration:none;font-weight:700}
-.tile .pic{height:108px;background:#dfe6ee center/cover no-repeat}
+.tile .pic{aspect-ratio:3/2;background:#f6ecd8 center/cover no-repeat}
+.tile:not(.wide){display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .tile span{display:block;padding:11px 12px 4px;font-size:16px}
 .tile small{display:block;padding:0 12px 12px;font-weight:400;color:var(--sub);font-size:13px}
 .card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);overflow-wrap:anywhere;min-width:0}
@@ -286,13 +287,13 @@ html,body{max-width:100%;overflow-x:clip}
     <div class="hero" style="background-image:url(hero.jpg)"><div><h1>다솔낚시분당 일터</h1><p id="hello"></p></div></div>
     <div class="tiles">
       <button class="tile wide" id="goTodo"><div class="num" id="todoNum">…</div><div><span>안 올린 신제품</span><small id="todoTile">확인 중…</small></div></button>
-      <button class="tile" id="goDetail"><div class="pic" style="background-image:url(tile-detail.jpg)"></div><span>신규 제품 올리기</span><small>찍고, 누끼 확인하고, 제작 요청</small></button>
-      <button class="tile" id="goSwap"><div class="pic g1">↻</div><span>기존 상세 교체</span><small>판매 중인 제품의 상세를 새로 만들어 교체</small></button>
-      <button class="tile" id="goCate"><div class="pic g3">▦</div><span>카테고리 변경</span><small>쇼핑몰 분류·시즌 타일에 제품 넣고 빼기</small></button>
-      <button class="tile" id="goKw"><div class="pic g3">＃</div><span>검색키워드 추가</span><small>자사몰·스마트스토어 검색어에 낱말 넣기</small></button>
-      <button class="tile" id="goLeave"><div class="pic g4">🗓</div><span>연차</span><small id="lvTile">연차 달력 · 내 연차 넣기</small></button>
-      <button class="tile" id="goLog"><div class="pic g2">☰</div><span>작업 기록</span><small>누가 · 언제 · 무엇을</small></button>
-      <a class="tile" href="https://docs.google.com/spreadsheets/d/1EhkX79RxaPEtsEtpVg-a7lnJljNu6IT_voKw1ov8Gb8/edit?gid=1274526036#gid=1274526036" target="_blank" rel="noopener"><div class="pic g1">▤</div><span>신제품 시트 (구글)</span><small>최근 2달 신제품 · 사방넷 등록 여부 · PC용</small></a>
+      <button class="tile" id="goDetail"><div class="pic" style="background-image:url(tile-new.jpg)"></div><span>신규 제품 올리기</span><small>찍고, 누끼 확인하고, 제작 요청</small></button>
+      <button class="tile" id="goSwap"><div class="pic" style="background-image:url(tile-swap.jpg)"></div><span>기존 상세 교체</span><small>판매 중인 제품의 상세를 새로 만들어 교체</small></button>
+      <button class="tile" id="goCate"><div class="pic" style="background-image:url(tile-cate.jpg)"></div><span>카테고리 변경</span><small>쇼핑몰 분류·시즌 타일에 제품 넣고 빼기</small></button>
+      <button class="tile" id="goKw"><div class="pic" style="background-image:url(tile-kw.jpg)"></div><span>검색키워드 추가</span><small>자사몰·스마트스토어 검색어에 낱말 넣기</small></button>
+      <button class="tile" id="goLeave"><div class="pic" style="background-image:url(tile-leave.jpg)"></div><span>연차</span><small id="lvTile">연차 달력 · 내 연차 넣기</small></button>
+      <button class="tile" id="goLog"><div class="pic" style="background-image:url(tile-log.jpg)"></div><span>작업 기록</span><small>누가 · 언제 · 무엇을</small></button>
+      <a class="tile" href="https://docs.google.com/spreadsheets/d/1EhkX79RxaPEtsEtpVg-a7lnJljNu6IT_voKw1ov8Gb8/edit?gid=1274526036#gid=1274526036" target="_blank" rel="noopener"><div class="pic" style="background-image:url(tile-sheet.jpg)"></div><span>신제품 시트 (구글)</span><small>최근 2달 신제품 · 사방넷 등록 여부 · PC용</small></a>
       <a class="tile" href="https://prcjw2-afk.github.io/tteokbap-map/"><div class="pic" style="background-image:url(tile-bait.jpg)"></div><span>이세계 떡밥창고</span><small>떡밥 위치 찾기·챙기기</small></a>
     </div>
     <div class="card pending hide" id="homePending"></div>
@@ -520,7 +521,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 <script>
 'use strict';
-const BUILD = '261230135308';
+const BUILD = '261230142416';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
