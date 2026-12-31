@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#14233a">
 <link rel="manifest" href="manifest.json">
+<script>try { var g0 = new URLSearchParams(location.search).get('go'); if (['todo', 'new', 'swap', 'cate', 'kw', 'leave', 'log'].indexOf(g0) >= 0) document.querySelector('link[rel=manifest]').href = 'manifest-' + g0 + '.json'; } catch (e) {}</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>다솔낚시분당 일터</title>
 <style>
@@ -521,7 +522,7 @@ html,body{max-width:100%;overflow-x:clip}
 
 <script>
 'use strict';
-const BUILD = '261230142416';
+const BUILD = '261231162214';
 const API = (['localhost', '127.0.0.1'].includes(location.hostname) && /[?&]api=mock/.test(location.search)) ? 'http://127.0.0.1:8769/' : 'https://script.google.com/macros/s/AKfycbyR5UMM8nwRcz7oPa06zO8rSiLLBzyM92kSAlKdzFlMhxj1k_znk732qpTSKH18xaOA/exec';   // 이 PC 안에서만 가짜 서버로 화면 시험
 const CUT_DATA = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';   // 누끼 모델(isnet_quint8, 44MB)
 const CUT_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';             // 모델 실행 도구
@@ -612,10 +613,17 @@ function boot() {
     .catch(() => { ROLE = LS.get('role') || 'staff'; $('hello').textContent = who() + ' 님 · 지금은 연결이 안 됩니다'; show('home'); const pr = loadProducts(false); resumePending(); const rd = restoreDraft(); if (GO) runGo(Promise.all([pr, rd])); });
 }
 
-/* ── 바로가기: 주소가 ?go=new|swap&s=SPEC,SPEC… 이면 그 제품을 담은 채 시작(구글 시트 "올릴 것 목록"의 링크). 로그인 전이면 로그인한 뒤 이어감 ── */
-let GO = (() => { try { const q = new URLSearchParams(location.search), g = q.get('go'), s = (q.get('s') || '').split(',').map(x => x.trim()).filter((x, i, a) => /^[0-9A-Za-z\-]{1,20}$/.test(x) && a.indexOf(x) === i); return (g === 'new' || g === 'swap') && s.length ? {mode: g, specs: s} : null; } catch (e) { return null; } })();
+/* ── 바로가기: 주소가 ?go=new|swap&s=SPEC,SPEC… 이면 그 제품을 담은 채 시작(구글 시트 "올릴 것 목록"의 링크). 로그인 전이면 로그인한 뒤 이어감.
+      제품 없이 ?go=todo|new|swap|cate|kw|leave|log 만 있으면 그 메뉴를 바로 엶(직원 공유·홈 화면 고정용, 주소는 지우지 않음) ── */
+let GO = (() => { try { const q = new URLSearchParams(location.search), g = q.get('go'), s = (q.get('s') || '').split(',').map(x => x.trim()).filter((x, i, a) => /^[0-9A-Za-z\-]{1,20}$/.test(x) && a.indexOf(x) === i); return (g === 'new' || g === 'swap') && s.length ? {mode: g, specs: s} : ['todo', 'new', 'swap', 'cate', 'kw', 'leave', 'log'].indexOf(g) >= 0 ? {menu: g} : null; } catch (e) { return null; } })();
 async function runGo(ready) {
   const g = GO; if (!g) return; GO = null;
+  if (g.menu) {
+    try { await ready; } catch (e) {}
+    if (HOLD) { toast('하던 사진 작업이 남아 있어 그 화면을 먼저 엽니다.', 4000); return; }   // 누끼 도중 멈춘 사진·카메라에서 못 돌아온 사진 안내가 먼저
+    if (g.menu === 'new' || g.menu === 'swap') openMake(g.menu); else show(g.menu);
+    return;
+  }
   try { history.replaceState(null, '', location.pathname + (/[?&]api=mock/.test(location.search) ? '?api=mock' : '')); } catch (e) {}   // 새로고침해도 다시 담지 않게 주소에서 지움
   toast('목록에서 고른 제품을 여는 중…', 4000);
   try { await ready; } catch (e) {}
@@ -1042,7 +1050,7 @@ async function pumpCut() {
 }
 function cutResume() { if (!cutHold) return; cutHold = false; if (cutQ.length) pumpCut(); }
 /* ── 쓰던 내용 보관(기기 안): 화면이 새로 열려도 고른 제품·찍은 사진·메모가 그대로 돌아옵니다 ── */
-let WAS = '', CAM_AT = 0, draftOff = false;
+let WAS = '', CAM_AT = 0, draftOff = false, HOLD = false;
 function saveDraft() {
   if (draftOff) return Promise.resolve();
   const memo = $('memo').value;
@@ -1069,6 +1077,7 @@ async function restoreDraft() {
     } finally { draftOff = false; }
   }
   const camLost = !c && camAt && Date.now() - camAt < 15 * 60 * 1000;   // 카메라를 연 채로 화면이 새로 열림 = 찍은 사진이 돌아오지 못함
+  HOLD = !!(c || camLost);
   if (c || camLost || (was === 'detail' && (d || 0))) { show('detail'); renderShots(); renderDetailFiles(); ensureModel(); }
   else if (was === 'swap' || was === 'log') show(was);
   if (c) crashCard(c);
